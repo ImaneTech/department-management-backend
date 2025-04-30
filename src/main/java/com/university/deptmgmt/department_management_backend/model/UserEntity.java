@@ -1,4 +1,4 @@
-package com.university.deptmgmt.department_management_backend;
+package com.university.deptmgmt.department_management_backend.model;
 
 import jakarta.persistence.*;
 
