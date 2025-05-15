@@ -9,5 +9,4 @@ public class DepartmentManagementBackendApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(DepartmentManagementBackendApplication.class, args);
 	}
-
 }
