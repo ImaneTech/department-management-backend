@@ -1,5 +1,6 @@
 package com.university.deptmgmt.department_management_backend.service;
 
+import com.university.deptmgmt.department_management_backend.model.EnseignentEntity;
 import com.university.deptmgmt.department_management_backend.repository.EnseignentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;

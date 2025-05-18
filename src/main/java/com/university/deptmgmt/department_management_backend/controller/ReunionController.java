@@ -3,6 +3,7 @@
     package com.university.deptmgmt.department_management_backend.controller;
 
 import com.university.deptmgmt.department_management_backend.model.EnseignentEntity;
+import com.university.deptmgmt.department_management_backend.model.ReunionEntity;
 import com.university.deptmgmt.department_management_backend.service.ReunionService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

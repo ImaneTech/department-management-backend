@@ -1,6 +1,7 @@
 package com.university.deptmgmt.department_management_backend.service;
 
 import com.university.deptmgmt.department_management_backend.model.EnseignentEntity;
+import com.university.deptmgmt.department_management_backend.model.ReunionEntity;
 import com.university.deptmgmt.department_management_backend.repository.EnseignentRepository;
 import com.university.deptmgmt.department_management_backend.repository.ReunionRepository;
 import org.springframework.stereotype.Service;
