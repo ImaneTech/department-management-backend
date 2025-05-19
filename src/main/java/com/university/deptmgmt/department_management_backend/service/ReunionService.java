@@ -2,6 +2,7 @@ package com.university.deptmgmt.department_management_backend.service;
 
 import com.university.deptmgmt.department_management_backend.model.EnseignentEntity;
 import com.university.deptmgmt.department_management_backend.model.ReunionEntity;
+import com.university.deptmgmt.department_management_backend.model.etat;
 import com.university.deptmgmt.department_management_backend.repository.EnseignentRepository;
 import com.university.deptmgmt.department_management_backend.repository.ReunionRepository;
 import org.springframework.stereotype.Service;
@@ -42,4 +43,24 @@ public class ReunionService {
     public List<EnseignentEntity> getAllEnseignants() {
         return enseignentRepository.findAll();
     }
+
+
+    public List<ReunionEntity> getAllReunions() {return reunionRepository.findAll();
+    }
+
+    public ReunionEntity getReunionById(Long id) {
+        return reunionRepository.findById(id).orElse(null);
+    }
+
+
+    public List<ReunionEntity> getReunionsByStatus(etat etat) {
+        return reunionRepository.findByEtat(etat);
+    }
+
+    public ReunionEntity getDerniereReunion() {
+        return reunionRepository.findTopByOrderByDateDescHeureDesc();
+    }
+
+
+
 }

@@ -4,6 +4,7 @@
 
 import com.university.deptmgmt.department_management_backend.model.EnseignentEntity;
 import com.university.deptmgmt.department_management_backend.model.ReunionEntity;
+import com.university.deptmgmt.department_management_backend.model.etat;
 import com.university.deptmgmt.department_management_backend.service.ReunionService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -11,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
     @RestController
-    @RequestMapping("reunions")
+    @RequestMapping("/reunions")
     @CrossOrigin(origins="http://localhost:3000")
 
     public class ReunionController {
@@ -32,6 +33,60 @@ import java.util.List;
         public ResponseEntity<List<EnseignentEntity>> getAllEnseignants() {
             return ResponseEntity.ok(reunionService.getAllEnseignants());
         }
+
+
+
+        @GetMapping("/{id}")
+        public ResponseEntity<ReunionEntity> getReunionById(@PathVariable Long id) {
+            ReunionEntity reunion = reunionService.getReunionById(id);
+            if (reunion != null) {
+                return ResponseEntity.ok(reunion);
+            } else {
+                return ResponseEntity.notFound().build();
+            }
+        }
+        @GetMapping
+        public ResponseEntity<List<ReunionEntity>> getAllReunions() {
+            return ResponseEntity.ok(reunionService.getAllReunions());
+        }
+
+
+        @PutMapping("/{id}/etat")
+        public ResponseEntity<ReunionEntity> updateEtat(@PathVariable Long id, @RequestBody etat nouveauEtat) {
+            ReunionEntity reunion = reunionService.getReunionById(id);
+            if (reunion == null) {
+                return ResponseEntity.notFound().build();
+            }
+            reunion.setEtat(nouveauEtat);
+            ReunionEntity updatedReunion = reunionService.creerReunion(reunion);  // save with new state
+            return ResponseEntity.ok(updatedReunion);
+        }
+
+        @GetMapping("/etat/{etat}")
+        public ResponseEntity<List<ReunionEntity>> getReunionsByStatus(@PathVariable String etat) {
+            if (etat.equalsIgnoreCase("toutes")) {
+                return ResponseEntity.ok(reunionService.getAllReunions());
+            }
+
+            try {
+                return ResponseEntity.ok(reunionService.getReunionsByStatus(com.university.deptmgmt.department_management_backend.model.etat.valueOf(etat)));
+            } catch (IllegalArgumentException e) {
+                return ResponseEntity.badRequest().build();
+            }
+        }
+
+
+        @GetMapping("/derniere")
+        public ResponseEntity<ReunionEntity> getDerniereReunion() {
+            ReunionEntity reunion = reunionService.getDerniereReunion();
+            if (reunion != null) {
+                return ResponseEntity.ok(reunion);
+            } else {
+                return ResponseEntity.notFound().build();
+            }
+        }
+
+
     }
 
 

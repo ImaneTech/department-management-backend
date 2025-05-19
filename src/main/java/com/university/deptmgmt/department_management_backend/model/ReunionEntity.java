@@ -1,6 +1,7 @@
 
 package com.university.deptmgmt.department_management_backend.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
         import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -39,11 +40,43 @@ public class ReunionEntity {
 
     private boolean envoyerEmail;
 
+    //@Column(name = "status")
+   // private etat etat; // "a-venir", "terminee"
+    @Column(name = "etat")
+    @Enumerated(EnumType.STRING)
+    private etat etat;
+
+
+
     @ManyToMany
     @JoinTable(
             name = "reunion_enseignants",
             joinColumns = @JoinColumn(name = "reunion_id"),
             inverseJoinColumns = @JoinColumn(name = "enseignant_id")
     )
+
+    @JsonIgnore
+
     private List<EnseignentEntity> enseignants;
+
+
+    @ManyToMany
+    @JoinTable(
+            name = "reunion_present",
+            joinColumns = @JoinColumn(name = "reunion_id"),
+            inverseJoinColumns = @JoinColumn(name = "enseignant_id")
+    )
+    private List<EnseignentEntity> presents;
+
+    @ManyToMany
+    @JoinTable(
+            name = "reunion_absent",
+            joinColumns = @JoinColumn(name = "reunion_id"),
+            inverseJoinColumns = @JoinColumn(name = "enseignant_id")
+    )
+    private List<EnseignentEntity> absents;
+
+
+
+
 }
