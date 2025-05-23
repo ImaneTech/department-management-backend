@@ -38,7 +38,11 @@ public class ReunionEntity {
     @Column(name = "description")
     private String description;
 
+    @Column(name = "type")
+    private String type;
     private boolean envoyerEmail;
+    @Column(name = "email")
+    private String email;
 
     //@Column(name = "status")
    // private etat etat; // "a-venir", "terminee"
@@ -56,10 +60,9 @@ public class ReunionEntity {
     )
 
     @JsonIgnore
-
     private List<EnseignentEntity> enseignants;
 
-
+    @JsonIgnore
     @ManyToMany
     @JoinTable(
             name = "reunion_present",
@@ -67,6 +70,7 @@ public class ReunionEntity {
             inverseJoinColumns = @JoinColumn(name = "enseignant_id")
     )
     private List<EnseignentEntity> presents;
+    @JsonIgnore
 
     @ManyToMany
     @JoinTable(

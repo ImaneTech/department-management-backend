@@ -6,6 +6,7 @@ import com.university.deptmgmt.department_management_backend.model.EnseignentEnt
 import com.university.deptmgmt.department_management_backend.model.ReunionEntity;
 import com.university.deptmgmt.department_management_backend.model.etat;
 import com.university.deptmgmt.department_management_backend.service.ReunionService;
+import org.hibernate.mapping.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -51,7 +52,7 @@ import java.util.List;
         }
 
 
-        @PutMapping("/{id}/etat")
+       /* @PutMapping("/{id}/etat")
         public ResponseEntity<ReunionEntity> updateEtat(@PathVariable Long id, @RequestBody etat nouveauEtat) {
             ReunionEntity reunion = reunionService.getReunionById(id);
             if (reunion == null) {
@@ -61,6 +62,18 @@ import java.util.List;
             ReunionEntity updatedReunion = reunionService.creerReunion(reunion);  // save with new state
             return ResponseEntity.ok(updatedReunion);
         }
+*/
+
+        @PutMapping("/{id}/etat")
+        public ResponseEntity<ReunionEntity> updateEtat(@PathVariable Long id, @RequestBody etat nouveauEtat) {
+            try {
+                ReunionEntity updatedReunion = reunionService.updateReunionEtat(id, nouveauEtat);
+                return ResponseEntity.ok(updatedReunion);
+            } catch (RuntimeException e) {
+                return ResponseEntity.notFound().build();
+            }
+        }
+
 
         @GetMapping("/etat/{etat}")
         public ResponseEntity<List<ReunionEntity>> getReunionsByStatus(@PathVariable String etat) {
@@ -76,6 +89,7 @@ import java.util.List;
         }
 
 
+
         @GetMapping("/derniere")
         public ResponseEntity<ReunionEntity> getDerniereReunion() {
             ReunionEntity reunion = reunionService.getDerniereReunion();
@@ -85,6 +99,7 @@ import java.util.List;
                 return ResponseEntity.notFound().build();
             }
         }
+
 
 
     }

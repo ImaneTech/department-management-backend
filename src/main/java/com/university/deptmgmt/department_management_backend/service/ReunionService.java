@@ -5,8 +5,11 @@ import com.university.deptmgmt.department_management_backend.model.ReunionEntity
 import com.university.deptmgmt.department_management_backend.model.etat;
 import com.university.deptmgmt.department_management_backend.repository.EnseignentRepository;
 import com.university.deptmgmt.department_management_backend.repository.ReunionRepository;
-import org.springframework.stereotype.Service;
+import jakarta.persistence.EntityNotFoundException;
 
+import org.springframework.stereotype.Service;
+//import org.springframework.transaction.annotation.Transactional;
+import jakarta.transaction.Transactional;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -15,10 +18,15 @@ public class ReunionService {
 
     private final ReunionRepository reunionRepository;
     private final EnseignentRepository enseignentRepository;
+    private final EmailService emailService;
 
-    public ReunionService(ReunionRepository reunionRepository, EnseignentRepository enseignentRepository) {
+
+
+    public ReunionService(ReunionRepository reunionRepository, EnseignentRepository enseignentRepository,EmailService emailService) {
         this.reunionRepository = reunionRepository;
         this.enseignentRepository = enseignentRepository;
+        this.emailService = emailService;
+
     }
 
     public ReunionEntity creerReunion(ReunionEntity reunion) {
@@ -33,8 +41,16 @@ public class ReunionService {
 
         ReunionEntity saved = reunionRepository.save(reunion);
 
-        if (reunion.isEnvoyerEmail()) {
-            // TODO: Ajouter la logique d'envoi d'e-mails ici
+        if (reunion.isEnvoyerEmail() && reunion.getEnseignants() != null) {
+            String contenu = String.format(
+                    "Bonjour,\n\nVous êtes invité à une réunion.\n\nSujet: %s\nDate: %s\nHeure: %s\nLieu: %s\nDescription: %s\n\nCordialement.",
+                    reunion.getSujet(),
+                    reunion.getDate(),
+                    reunion.getHeure(),
+                    reunion.getLieu(),
+                    reunion.getDescription()
+            );
+            emailService.envoyerInvitation(reunion.getEnseignants(), "Invitation à une réunion", contenu);
         }
 
         return saved;
@@ -61,6 +77,26 @@ public class ReunionService {
         return reunionRepository.findTopByOrderByDateDescHeureDesc();
     }
 
+  /*  // Ajoutez cette méthode
+    public ReunionEntity updateReunionEtat(Long id, etat nouvelEtat) {
+        ReunionEntity reunion = reunionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Réunion non trouvée"));
 
+        reunion.setEtat(nouvelEtat);
+        return reunionRepository.save(reunion);
+    }*/
+
+    @Transactional
+    public ReunionEntity updateReunionEtat(Long id, etat nouvelEtat) {
+        ReunionEntity reunion = reunionRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Réunion introuvable"));
+
+        if (reunion.getEtat() == nouvelEtat) {
+            throw new IllegalStateException("Le statut est déjà à " + nouvelEtat);
+        }
+
+        reunion.setEtat(nouvelEtat);
+        return reunionRepository.save(reunion);  // @Transactional garantit la persistance
+    }
 
 }
