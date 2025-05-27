@@ -49,4 +49,75 @@ public class ModuleEntity {
     private boolean avecSortie;
 
 
+    public boolean isAvecSortie() {
+        return avecSortie;
+    }
+
+    public void setAvecSortie(boolean avecSortie) {
+        this.avecSortie = avecSortie;
+    }
+
+    public Integer getHeuresCours() {
+        return heuresCours;
+    }
+
+    public void setHeuresCours(Integer heuresCours) {
+        this.heuresCours = heuresCours;
+    }
+
+    public Integer getHeuresTD() {
+        return heuresTD;
+    }
+
+    public void setHeuresTD(Integer heuresTD) {
+        this.heuresTD = heuresTD;
+    }
+
+    public Integer getHeuresTotales() {
+        return heuresTotales;
+    }
+
+    public void setHeuresTotales(Integer heuresTotales) {
+        this.heuresTotales = heuresTotales;
+    }
+
+    public Integer getHeuresTP() {
+        return heuresTP;
+    }
+
+    public void setHeuresTP(Integer heuresTP) {
+        this.heuresTP = heuresTP;
+    }
+
+    public Long getIdModule() {
+        return idModule;
+    }
+
+    public void setIdModule(Long idModule) {
+        this.idModule = idModule;
+    }
+
+    public String getIntitule() {
+        return intitule;
+    }
+
+    public void setIntitule(String intitule) {
+        this.intitule = intitule;
+    }
+
+    public Integer getNbrHeurSortie() {
+        return nbrHeurSortie;
+    }
+
+    public void setNbrHeurSortie(Integer nbrHeurSortie) {
+        this.nbrHeurSortie = nbrHeurSortie;
+    }
+
+    public String getSemestre() {
+        return semestre;
+    }
+
+    public void setSemestre(String semestre) {
+        this.semestre = semestre;
+    }
 }

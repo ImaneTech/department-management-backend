@@ -11,12 +11,16 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Random;
 
 @Service
 public class AuthenticationService {
@@ -24,6 +28,7 @@ public class AuthenticationService {
     private final UserRepository repository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final JavaMailSender mailSender;
 
     private final TokenRepository tokenRepository;
 
@@ -33,19 +38,20 @@ public class AuthenticationService {
                                  PasswordEncoder passwordEncoder,
                                  JwtService jwtService,
                                  TokenRepository tokenRepository,
-                                 AuthenticationManager authenticationManager) {
+                                 AuthenticationManager authenticationManager,
+                                 JavaMailSender mailSender) {
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.tokenRepository = tokenRepository;
         this.authenticationManager = authenticationManager;
+        this.mailSender = mailSender;
     }
 
     public AuthenticationResponse register(User request) {
 
-        // check if user already exist. if exist than authenticate the user
         if(repository.findByEmail(request.getUsername()).isPresent()) {
-            return new AuthenticationResponse(null, null,"User already exist");
+            return new AuthenticationResponse(null, null, "User already exist");
         }
 
         User user = new User();
@@ -54,18 +60,22 @@ public class AuthenticationService {
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
 
-
+        // Generate verification code and expiration (e.g. 15 minutes validity)
+        String verificationCode = generateVerificationCode();
+        user.setVerificationCode(verificationCode);
+        user.setCodeExpiration(LocalDateTime.now().plusMinutes(15));
+        user.setVerified(false);
 
         user = repository.save(user);
 
-        String accessToken = jwtService.generateAccessToken(user);
-        String refreshToken = jwtService.generateRefreshToken(user);
+        // Send verification code to user email
+        sendVerificationCodeEmail(user.getEmail(), verificationCode);
 
-        saveUserToken(accessToken, refreshToken, user);
-
-        return new AuthenticationResponse(accessToken, refreshToken,"User registration was successful");
-
+        // You can choose to not generate tokens yet until verification is done
+        // Return a response indicating that user must verify email
+        return new AuthenticationResponse(null, null, "User registered successfully. Please verify your email.");
     }
+
 
     public AuthenticationResponse authenticate(User request) {
         authenticationManager.authenticate(
@@ -140,4 +150,65 @@ public class AuthenticationService {
         return new ResponseEntity(HttpStatus.UNAUTHORIZED);
 
     }
+
+
+    public ResponseEntity<String> verifyCode(String email, String code) {
+        User user = repository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (user.isVerified()) {
+            return ResponseEntity.badRequest().body("User already verified");
+        }
+
+        if (user.getVerificationCode() != null &&
+                user.getVerificationCode().equals(code) &&
+                user.getCodeExpiration() != null &&
+                user.getCodeExpiration().isAfter(LocalDateTime.now())) {
+
+            user.setVerified(true);
+            user.setVerificationCode(null);
+            user.setCodeExpiration(null);
+            repository.save(user);
+
+            return ResponseEntity.ok("Verification successful");
+        } else {
+            return ResponseEntity.badRequest().body("Invalid or expired code");
+        }
+    }
+
+
+    public String generateVerificationCode() {
+        Random random = new Random();
+        int code = 100000 + random.nextInt(900000);
+        return String.valueOf(code);
+    }
+
+
+    public void sendVerificationCodeEmail(String toEmail, String code) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(toEmail);
+        message.setSubject("Votre Code de Verification ");
+        message.setText("Your verification code is: " + code + "\nIt will expire in 10 minutes.");
+        mailSender.send(message);
+    }
+
+    private void sendResetEmail(String recipientEmail, String token) {
+        String subject = "Password Reset Request";
+        String resetUrl = "http://localhost:3000/reset-password?token=" + token;
+        String message = "You requested a password reset. Click the link below to reset your password:\n\n" + resetUrl +
+                "\n\nThis link will expire in 1 hour.";
+
+        try {
+            SimpleMailMessage mailMessage = new SimpleMailMessage();
+            mailMessage.setTo(recipientEmail);
+            mailMessage.setSubject(subject);
+            mailMessage.setText(message);
+            mailMessage.setFrom("iman.zn01@gmail.com");
+
+            mailSender.send(mailMessage);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to send reset email: " + e.getMessage());
+        }
+    }
+
 }

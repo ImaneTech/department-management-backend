@@ -1,7 +1,7 @@
 package com.university.deptmgmt.department_management_backend.controller;
 
-import com.university.deptmgmt.department_management_backend.model.EnseignentEntity;
-import com.university.deptmgmt.department_management_backend.service.EnseignentService;
+import com.university.deptmgmt.department_management_backend.model.EnseignantEntity;
+import com.university.deptmgmt.department_management_backend.service.EnseignantService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -11,19 +11,19 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/enseignent")
+@RequestMapping("/enseignant")
 @RequiredArgsConstructor
 @CrossOrigin(origins = "http://localhost:3000")
-public class EnseignentController {
+public class EnseignantController {
 
 
     @Autowired
-    private EnseignentService enseignentService;
+    private EnseignantService enseignentService;
 
     @PostMapping
-    public ResponseEntity<?> addEnseignent(@RequestBody EnseignentEntity enseignent) {
+    public ResponseEntity<?> addEnseignent(@RequestBody EnseignantEntity enseignent) {
         try {
-            EnseignentEntity saved = enseignentService.addEnseignent(enseignent);
+            EnseignantEntity saved = enseignentService.addEnseignent(enseignent);
             return new ResponseEntity<>(saved, HttpStatus.CREATED);
         } catch (IllegalArgumentException e) {
             return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
@@ -31,7 +31,7 @@ public class EnseignentController {
     }
 
     @GetMapping
-    public List<EnseignentEntity> getAllEnseignents() {
+    public List<EnseignantEntity> getAllEnseignents() {
         return enseignentService.getAllEnseignents();
     }
 

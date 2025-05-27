@@ -60,7 +60,7 @@ public class ReunionEntity {
     )
 
     @JsonIgnore
-    private List<EnseignentEntity> enseignants;
+    private List<EnseignantEntity> enseignants;
 
     @JsonIgnore
     @ManyToMany
@@ -69,7 +69,7 @@ public class ReunionEntity {
             joinColumns = @JoinColumn(name = "reunion_id"),
             inverseJoinColumns = @JoinColumn(name = "enseignant_id")
     )
-    private List<EnseignentEntity> presents;
+    private List<EnseignantEntity> presents;
     @JsonIgnore
 
     @ManyToMany
@@ -78,7 +78,7 @@ public class ReunionEntity {
             joinColumns = @JoinColumn(name = "reunion_id"),
             inverseJoinColumns = @JoinColumn(name = "enseignant_id")
     )
-    private List<EnseignentEntity> absents;
+    private List<EnseignantEntity> absents;
 
 
 

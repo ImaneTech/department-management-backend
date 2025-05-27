@@ -1,5 +1,6 @@
 package com.university.deptmgmt.department_management_backend.dto;
 
+
 public class UserResponse {
     private String email;
     private String firstName;

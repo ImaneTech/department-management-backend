@@ -22,7 +22,6 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/pv")
-@CrossOrigin(origins = "http://localhost:3000")
 
 public class PVController {
     @Autowired

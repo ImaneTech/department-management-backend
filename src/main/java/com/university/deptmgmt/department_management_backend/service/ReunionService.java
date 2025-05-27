@@ -1,9 +1,9 @@
 package com.university.deptmgmt.department_management_backend.service;
 
-import com.university.deptmgmt.department_management_backend.model.EnseignentEntity;
+import com.university.deptmgmt.department_management_backend.model.EnseignantEntity;
 import com.university.deptmgmt.department_management_backend.model.ReunionEntity;
 import com.university.deptmgmt.department_management_backend.model.etat;
-import com.university.deptmgmt.department_management_backend.repository.EnseignentRepository;
+import com.university.deptmgmt.department_management_backend.repository.EnseignantRepository;
 import com.university.deptmgmt.department_management_backend.repository.ReunionRepository;
 import jakarta.persistence.EntityNotFoundException;
 
@@ -17,12 +17,12 @@ import java.util.stream.Collectors;
 public class ReunionService {
 
     private final ReunionRepository reunionRepository;
-    private final EnseignentRepository enseignentRepository;
+    private final EnseignantRepository enseignentRepository;
     private final EmailService emailService;
 
 
 
-    public ReunionService(ReunionRepository reunionRepository, EnseignentRepository enseignentRepository,EmailService emailService) {
+    public ReunionService(ReunionRepository reunionRepository, EnseignantRepository enseignentRepository, EmailService emailService) {
         this.reunionRepository = reunionRepository;
         this.enseignentRepository = enseignentRepository;
         this.emailService = emailService;
@@ -32,10 +32,10 @@ public class ReunionService {
     public ReunionEntity creerReunion(ReunionEntity reunion) {
         if (reunion.getEnseignants() != null && !reunion.getEnseignants().isEmpty()) {
             List<Long> ids = reunion.getEnseignants().stream()
-                    .map(EnseignentEntity::getIdEnseignent)
+                    .map(EnseignantEntity::getIdEnseignent)
                     .collect(Collectors.toList());
 
-            List<EnseignentEntity> enseignants = enseignentRepository.findAllById(ids);
+            List<EnseignantEntity> enseignants = enseignentRepository.findAllById(ids);
             reunion.setEnseignants(enseignants);
         }
 
@@ -56,7 +56,7 @@ public class ReunionService {
         return saved;
     }
 
-    public List<EnseignentEntity> getAllEnseignants() {
+    public List<EnseignantEntity> getAllEnseignants() {
         return enseignentRepository.findAll();
     }
 

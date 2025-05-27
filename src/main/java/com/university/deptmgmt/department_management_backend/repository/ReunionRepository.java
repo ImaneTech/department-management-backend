@@ -8,7 +8,7 @@ import java.util.List;
 
 public interface ReunionRepository extends JpaRepository<ReunionEntity, Long> {
 
-    List<ReunionEntity> findByEtat(etat etat); // utilisation de 'etat' comme champ
+    List<ReunionEntity> findByEtat(etat etat);
 
     ReunionEntity findTopByOrderByDateDescHeureDesc();
 

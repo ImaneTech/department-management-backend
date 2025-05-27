@@ -3,6 +3,7 @@ package com.university.deptmgmt.department_management_backend.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+
 public class AuthenticationResponse {
     @JsonProperty("access_token")
     private String accessToken;

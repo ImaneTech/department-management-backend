@@ -39,7 +39,7 @@ public class PV {
             joinColumns = @JoinColumn(name = "pv_id"),
             inverseJoinColumns = @JoinColumn(name = "enseignant_id")
     )
-    private List<EnseignentEntity> personnesPresentes;
+    private List<EnseignantEntity> personnesPresentes;
 
     @ManyToMany
     @JoinTable(
@@ -47,6 +47,6 @@ public class PV {
             joinColumns = @JoinColumn(name = "pv_id"),
             inverseJoinColumns = @JoinColumn(name = "enseignant_id")
     )
-    private List<EnseignentEntity> personnesAbsentes;
+    private List<EnseignantEntity> personnesAbsentes;
 
 }

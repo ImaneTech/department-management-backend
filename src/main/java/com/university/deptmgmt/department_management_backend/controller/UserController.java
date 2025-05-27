@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+
 import java.util.List;
 import java.util.Optional;
 
@@ -30,7 +31,7 @@ public class UserController {
 
     // GET /users/{id} -> récupérer un utilisateur par id
     @GetMapping("/{id}")
-    public ResponseEntity<User> getUserById(@PathVariable Integer id) {
+    public ResponseEntity<User> getUserById(@PathVariable Long id) {
         Optional<User> userOpt = userService.findById(id);
         return userOpt.map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
@@ -45,19 +46,19 @@ public class UserController {
 
     // PUT /users/{id} -> modifier un utilisateur existant
     @PutMapping("/{id}")
-    public ResponseEntity<User> updateUser(@PathVariable Integer id, @RequestBody User user) {
+    public ResponseEntity<User> updateUser(@PathVariable Long id, @RequestBody User user) {
         Optional<User> userOpt = userService.findById(id);
         if (userOpt.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
-        user.setId(id); // s'assurer que l'id est correct
+        user.setId(Math.toIntExact(id));
         User updatedUser = userService.save(user);
         return ResponseEntity.ok(updatedUser);
     }
 
     // DELETE /users/{id} -> supprimer un utilisateur
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteUser(@PathVariable Integer id) {
+    public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
         if (!userService.existsById(id)) {
             return ResponseEntity.notFound().build();
         }

@@ -1,11 +1,10 @@
 package com.university.deptmgmt.department_management_backend.service;
 import com.itextpdf.text.*;
 import com.itextpdf.text.pdf.*;
-import com.university.deptmgmt.department_management_backend.model.EnseignentEntity;
+import com.university.deptmgmt.department_management_backend.model.EnseignantEntity;
 import com.university.deptmgmt.department_management_backend.model.PV;
-import com.university.deptmgmt.department_management_backend.repository.EnseignentRepository;
+import com.university.deptmgmt.department_management_backend.repository.EnseignantRepository;
 import com.university.deptmgmt.department_management_backend.repository.PVRepository;
-import org.apache.poi.xddf.usermodel.text.TextAlignment;
 import org.apache.poi.xwpf.usermodel.ParagraphAlignment;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -15,34 +14,21 @@ import java.util.Optional;
 import com.itextpdf.text.pdf.PdfWriter;
 import org.apache.poi.xwpf.usermodel.*;
 import org.apache.poi.xwpf.usermodel.XWPFParagraph;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.util.StreamUtils;
-import com.university.deptmgmt.department_management_backend.model.PV;
-import com.university.deptmgmt.department_management_backend.repository.PVRepository;
-import com.university.deptmgmt.department_management_backend.repository.EnseignentRepository;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.transaction.annotation.Transactional;
 
 
 
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
-import org.apache.poi.xwpf.usermodel.XWPFParagraph;
 import org.apache.poi.xwpf.usermodel.XWPFRun;
 import org.apache.poi.util.Units;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
-import org.apache.poi.xwpf.usermodel.ParagraphAlignment;
 import com.itextpdf.text.Document;
-import com.itextpdf.text.pdf.PdfWriter;
 
-import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
-import java.io.IOException;
 import java.io.InputStream;
 
 
@@ -58,11 +44,11 @@ public class PVService {
     private PVRepository pvRepository;
 
     @Autowired
-    private EnseignentRepository enseignantRepository;
+    private EnseignantRepository enseignantRepository;
 
     public PV savePV(PV pv, List<Long> presentsIds, List<Long> absentsIds) {
-        List<EnseignentEntity> presents = enseignantRepository.findAllById(presentsIds);
-        List<EnseignentEntity> absents = enseignantRepository.findAllById(absentsIds);
+        List<EnseignantEntity> presents = enseignantRepository.findAllById(presentsIds);
+        List<EnseignantEntity> absents = enseignantRepository.findAllById(absentsIds);
 
         pv.setPersonnesPresentes(presents);
         pv.setPersonnesAbsentes(absents);

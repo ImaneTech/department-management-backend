@@ -2,11 +2,10 @@
 
     package com.university.deptmgmt.department_management_backend.controller;
 
-import com.university.deptmgmt.department_management_backend.model.EnseignentEntity;
+import com.university.deptmgmt.department_management_backend.dto.EtatDTO;
+import com.university.deptmgmt.department_management_backend.model.EnseignantEntity;
 import com.university.deptmgmt.department_management_backend.model.ReunionEntity;
-import com.university.deptmgmt.department_management_backend.model.etat;
 import com.university.deptmgmt.department_management_backend.service.ReunionService;
-import org.hibernate.mapping.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,7 +13,7 @@ import java.util.List;
 
     @RestController
     @RequestMapping("/reunions")
-    @CrossOrigin(origins="http://localhost:3000")
+
 
     public class ReunionController {
 
@@ -31,7 +30,7 @@ import java.util.List;
         }
 
         @GetMapping("/enseignants")
-        public ResponseEntity<List<EnseignentEntity>> getAllEnseignants() {
+        public ResponseEntity<List<EnseignantEntity>> getAllEnseignants() {
             return ResponseEntity.ok(reunionService.getAllEnseignants());
         }
 
@@ -51,6 +50,17 @@ import java.util.List;
             return ResponseEntity.ok(reunionService.getAllReunions());
         }
 
+        @PutMapping("/{id}")
+        public ResponseEntity<ReunionEntity> updateEtat(@PathVariable Long id, @RequestBody EtatDTO etatDto) {
+            try {
+                ReunionEntity updatedReunion = reunionService.updateReunionEtat(id, etatDto.getEtat());
+                return ResponseEntity.ok(updatedReunion);
+            } catch (RuntimeException e) {
+                return ResponseEntity.notFound().build();
+            }
+        }
+
+
 
        /* @PutMapping("/{id}/etat")
         public ResponseEntity<ReunionEntity> updateEtat(@PathVariable Long id, @RequestBody etat nouveauEtat) {
@@ -64,15 +74,6 @@ import java.util.List;
         }
 */
 
-        @PutMapping("/{id}/etat")
-        public ResponseEntity<ReunionEntity> updateEtat(@PathVariable Long id, @RequestBody etat nouveauEtat) {
-            try {
-                ReunionEntity updatedReunion = reunionService.updateReunionEtat(id, nouveauEtat);
-                return ResponseEntity.ok(updatedReunion);
-            } catch (RuntimeException e) {
-                return ResponseEntity.notFound().build();
-            }
-        }
 
 
         @GetMapping("/etat/{etat}")

@@ -1,6 +1,6 @@
 package com.university.deptmgmt.department_management_backend.service;
 
-import com.university.deptmgmt.department_management_backend.model.EnseignentEntity;
+import com.university.deptmgmt.department_management_backend.model.EnseignantEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
@@ -15,8 +15,8 @@ public class EmailService {
     @Autowired
     private JavaMailSender mailSender;
 
-    public void envoyerInvitation(List<EnseignentEntity> destinataires, String sujet, String contenu) {
-        for (EnseignentEntity enseignant : destinataires) {
+    public void envoyerInvitation(List<EnseignantEntity> destinataires, String sujet, String contenu) {
+        for (EnseignantEntity enseignant : destinataires) {
             try {
                 SimpleMailMessage message = new SimpleMailMessage();
                 message.setTo(enseignant.getEmail());

@@ -14,6 +14,7 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+
 import java.io.IOException;
 
 @Component
@@ -34,27 +35,26 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             @NonNull FilterChain filterChain)
             throws ServletException, IOException {
 
-        System.out.println("Request URL: " + request.getRequestURL());
-        System.out.println("Request Method: " + request.getMethod());
+        String path = request.getServletPath();
+
+        // ✅ Skip JWT validation for public endpoints
+        if (path.startsWith("/register") || path.startsWith("/login") || path.startsWith("/refresh_token") || path.startsWith("/verify-code")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
 
         String authHeader = request.getHeader("Authorization");
-        System.out.println("Authorization Header: " + authHeader);
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            System.out.println("Missing or invalid Authorization header.");
             filterChain.doFilter(request, response);
             return;
         }
 
         String token = authHeader.substring(7);
-        System.out.println("Extracted Token: " + token);
-
         String email = jwtService.extractEmail(token);
-        System.out.println("Email from token: " + email);
 
         if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             UserDetails userDetails = userDetailsService.loadUserByUsername(email);
-            System.out.println("UserDetails loaded: " + userDetails.getUsername());
 
             if (jwtService.isValid(token, userDetails)) {
                 UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
@@ -66,12 +66,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 );
 
                 SecurityContextHolder.getContext().setAuthentication(authToken);
-                System.out.println("Authentication set in context.");
-            } else {
-                System.out.println("Token is not valid.");
             }
-        } else {
-            System.out.println("Email is null or authentication already set.");
         }
 
         filterChain.doFilter(request, response);

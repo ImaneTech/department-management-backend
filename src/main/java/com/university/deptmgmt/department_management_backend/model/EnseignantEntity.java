@@ -14,7 +14,7 @@ import java.util.Date;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class EnseignentEntity {
+public class EnseignantEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idEnseignent;
