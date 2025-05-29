@@ -73,7 +73,7 @@ public class PVService {
         headerTable.setWidths(new int[]{1, 3, 1});
 
         Image leftLogo = Image.getInstance(
-                getClass().getClassLoader().getResource("static/images/usms-logo.png")
+                getClass().getClassLoader().getResource("static/images/logo_usms.png")
 
         );
         leftLogo.scaleAbsolute(60f, 60f);
@@ -235,7 +235,7 @@ public class PVService {
         // Logo gauche
         try (InputStream imageStream = new FileInputStream("src/main/resources/static/images/logo_fstt.png")) {
             XWPFRun imageRun = headerTable.getRow(0).getCell(0).addParagraph().createRun();
-            imageRun.addPicture(imageStream, XWPFDocument.PICTURE_TYPE_JPEG, "logo-fstt.png", Units.toEMU(100), Units.toEMU(60));
+            imageRun.addPicture(imageStream, XWPFDocument.PICTURE_TYPE_JPEG, "logo_usms.png", Units.toEMU(100), Units.toEMU(60));
         } catch (InvalidFormatException e) {
             throw new IOException("Invalid image format", e);
         }
