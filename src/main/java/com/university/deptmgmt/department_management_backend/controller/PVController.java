@@ -3,6 +3,7 @@ package com.university.deptmgmt.department_management_backend.controller;
 import com.university.deptmgmt.department_management_backend.model.PV;
 import com.university.deptmgmt.department_management_backend.service.PVService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
@@ -62,35 +63,45 @@ public class PVController {
         }
 
         // Appeler la méthode du service pour générer le PDF
-        byte[] pdfBytes = pvService.generatePdf(pv.get());
+        try {
+            byte[] pdfBytes = pvService.generatePdf(pv.get());
 
-        // Retourner le PDF avec les bons headers pour le téléchargement
-        HttpHeaders headers = new HttpHeaders();
-        headers.add("Content-Disposition", "attachment; filename=proces_verbal.pdf");
-        return ResponseEntity.ok()
-                .headers(headers)
-                .body(pdfBytes);
-    }
 
-    // Télécharger le fichier Word
-    @GetMapping("/word/{id}")
-    public ResponseEntity<byte[]> downloadWord(@PathVariable Long id) throws IOException {
-        Optional<PV> pv = pvService.getPVById(id);
-        if (pv.isEmpty()) {
-            return ResponseEntity.notFound().build();
+            // Retourner le PDF avec les bons headers pour le téléchargement
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("Content-Disposition", "attachment; filename=proces_verbal.pdf");
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .body(pdfBytes);
+        } catch (Exception e) {
+            e.printStackTrace(); // 👈 Ajoute ça si ce n’est pas déjà fait
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Erreur lors de la génération du fichier PDF.".getBytes());
         }
-
-        // Appeler la méthode du service pour générer le Word
-        byte[] wordBytes = pvService.generateWord(pv.get());
-
-        // Retourner le fichier Word avec les bons headers pour le téléchargement
-        HttpHeaders headers = new HttpHeaders();
-        headers.add("Content-Disposition", "attachment; filename=proces_verbal.docx");
-        return ResponseEntity.ok()
-                .headers(headers)
-                .body(wordBytes);
     }
 
+        // Télécharger le fichier Word
+        @GetMapping("/word/{id}")
+        public ResponseEntity<byte[]> downloadWord (@PathVariable Long id) throws IOException {
+            Optional<PV> pv = pvService.getPVById(id);
+            if (pv.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
 
+            // Appeler la méthode du service pour générer le Word
+            try {
+                byte[] wordBytes = pvService.generateWord(pv.get());
+
+                // Retourner le fichier Word avec les bons headers pour le téléchargement
+                HttpHeaders headers = new HttpHeaders();
+                headers.add("Content-Disposition", "attachment; filename=proces_verbal.docx");
+                return ResponseEntity.ok()
+                        .headers(headers)
+                        .body(wordBytes);
+            } catch (Exception e) {
+                e.printStackTrace(); // 👈 Ajoute ça si ce n’est pas déjà fait
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Erreur lors de la génération du fichier PDF.".getBytes());
+            }
+
+        }
 
 }

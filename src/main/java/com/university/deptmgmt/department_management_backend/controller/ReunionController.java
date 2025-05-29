@@ -61,21 +61,6 @@ import java.util.List;
         }
 
 
-
-       /* @PutMapping("/{id}/etat")
-        public ResponseEntity<ReunionEntity> updateEtat(@PathVariable Long id, @RequestBody etat nouveauEtat) {
-            ReunionEntity reunion = reunionService.getReunionById(id);
-            if (reunion == null) {
-                return ResponseEntity.notFound().build();
-            }
-            reunion.setEtat(nouveauEtat);
-            ReunionEntity updatedReunion = reunionService.creerReunion(reunion);  // save with new state
-            return ResponseEntity.ok(updatedReunion);
-        }
-*/
-
-
-
         @GetMapping("/etat/{etat}")
         public ResponseEntity<List<ReunionEntity>> getReunionsByStatus(@PathVariable String etat) {
             if (etat.equalsIgnoreCase("toutes")) {
