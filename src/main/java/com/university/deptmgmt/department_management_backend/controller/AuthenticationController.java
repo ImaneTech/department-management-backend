@@ -5,10 +5,12 @@ import com.university.deptmgmt.department_management_backend.dto.ResetPasswordRe
 import com.university.deptmgmt.department_management_backend.model.AuthenticationResponse;
 import com.university.deptmgmt.department_management_backend.model.Token;
 import com.university.deptmgmt.department_management_backend.model.User;
+import com.university.deptmgmt.department_management_backend.repository.UserRepository;
 import com.university.deptmgmt.department_management_backend.service.AuthenticationService;
 import com.university.deptmgmt.department_management_backend.service.UserService;
 import com.university.deptmgmt.department_management_backend.payload.MessageResponse;
 import com.university.deptmgmt.department_management_backend.service.TokenService;
+import org.springframework.http.HttpStatus;
 import org.springframework.mail.SimpleMailMessage;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -19,6 +21,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -28,14 +32,17 @@ public class AuthenticationController {
     private final UserService userService;
     private final TokenService tokenService;
     private final JavaMailSender mailSender;
+    private final UserRepository userRepository;
 
     @Autowired
-    public AuthenticationController(AuthenticationService authService, UserService userService, TokenService tokenService, JavaMailSender mailSender) {
+    public AuthenticationController(AuthenticationService authService, UserService userService, TokenService tokenService, JavaMailSender mailSender,UserRepository userRepository ) {
         this.authService = authService;
         this.userService = userService;
         this.tokenService = tokenService;
         this.mailSender = mailSender;
+        this.userRepository=userRepository;
     }
+
 
     @PostMapping("/register")
     public ResponseEntity<AuthenticationResponse> register(@RequestBody User request) {
@@ -51,11 +58,37 @@ public class AuthenticationController {
     public ResponseEntity<?> refreshToken(HttpServletRequest request, HttpServletResponse response) {
         return authService.refreshToken(request, response);
     }
-
     @PostMapping("/verify-code")
-    public ResponseEntity<?> verifyCode(@RequestParam String email, @RequestParam String code) {
-        return authService.verifyCode(email, code);
+    public ResponseEntity<Map<String, String>> verifyCode(@RequestParam String email, @RequestParam String code) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Map<String, String> response = new HashMap<>();
+
+        if (user.isVerified()) {
+            response.put("message", "User already verified");
+            return ResponseEntity.badRequest().body(response);
+        }
+
+        if (user.getVerificationCode() != null &&
+                user.getVerificationCode().equals(code) &&
+                user.getCodeExpiration() != null &&
+                user.getCodeExpiration().isAfter(LocalDateTime.now())) {
+
+            user.setVerified(true);
+            user.setVerificationCode(null);
+            user.setCodeExpiration(null);
+            userRepository.save(user);
+
+            response.put("message", "Verification successful");
+            return ResponseEntity.ok(response);
+        } else {
+            response.put("message", "Invalid or expired code");
+            return ResponseEntity.badRequest().body(response);
+        }
     }
+
+
 
     @PostMapping("/forgot-password")
     public ResponseEntity<?> forgotPassword(@RequestBody ForgotPasswordRequest request) {
@@ -73,9 +106,9 @@ public class AuthenticationController {
 
             tokenService.save(resetToken);
 
-            sendResetEmail(user.getEmail(), resetTokenString);
+            authService.sendResetEmail(user.getEmail(), resetTokenString);
 
-            return ResponseEntity.ok().body(new MessageResponse("Reset password instructions sent to email"));
+            return ResponseEntity.ok().body(new MessageResponse("Instructions de réinitialisation du mot de passe envoyées par e-mail"));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(new MessageResponse("Error: " + e.getMessage()));
         }
@@ -85,22 +118,6 @@ public class AuthenticationController {
         return UUID.randomUUID().toString();
     }
 
-    private void sendResetEmail(String email, String token) {
-        String resetUrl = "http://localhost:3000/reset-password?token=" + token;
-
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(email);
-        message.setSubject("Password Reset Request");
-        message.setText("Hello,\n\n"
-                + "You requested to reset your password. Please click the link below to reset it:\n"
-                + resetUrl + "\n\n"
-                + "This link will expire in 1 hour.\n\n"
-                + "If you did not request a password reset, please ignore this email.\n\n"
-                + "Best regards,\n"
-                + "University Dept Management Team");
-
-        mailSender.send(message);
-    }
 
     @PostMapping("/reset-password")
     public ResponseEntity<?> resetPassword(@RequestBody ResetPasswordRequest request) {
@@ -123,7 +140,7 @@ public class AuthenticationController {
             // Optionally, delete the token after successful reset
             tokenService.delete(resetToken);
 
-            return ResponseEntity.ok(new MessageResponse("Password has been successfully reset"));
+            return ResponseEntity.ok(new MessageResponse("Le mot de passe a été réinitialisé avec succès"));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(new MessageResponse("Error: " + e.getMessage()));
         }

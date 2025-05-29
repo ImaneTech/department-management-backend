@@ -55,6 +55,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ModuleService {
@@ -72,10 +73,32 @@ public class ModuleService {
         }
 
         return moduleRepository.save(module);
-
-
-
     }
+
+    public ModuleEntity getModuleById(Long id) {
+        return moduleRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Module non trouvé avec id " + id));
+    }
+
+
+    public ModuleEntity updateModule(Long id, ModuleEntity updatedModule) {
+        ModuleEntity existingModule = moduleRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Module non trouvé avec l'id " + id));
+
+        if (updatedModule.getIntitule() != null) existingModule.setIntitule(updatedModule.getIntitule());
+        if (updatedModule.getHeuresTotales() != null) existingModule.setHeuresTotales(updatedModule.getHeuresTotales());
+        if (updatedModule.getHeuresCours() != null) existingModule.setHeuresCours(updatedModule.getHeuresCours());
+        if (updatedModule.getHeuresTD() != null) existingModule.setHeuresTD(updatedModule.getHeuresTD());
+        if (updatedModule.getHeuresTP() != null) existingModule.setHeuresTP(updatedModule.getHeuresTP());
+        if (updatedModule.getNbrHeurSortie() != null) existingModule.setNbrHeurSortie(updatedModule.getNbrHeurSortie());
+        if (updatedModule.getSemestre() != null) existingModule.setSemestre(updatedModule.getSemestre());
+
+
+        existingModule.setAvecSortie(updatedModule.isAvecSortie());
+
+        return moduleRepository.save(existingModule);
+    }
+
 
     public List<ModuleEntity> getAllModules() {
         return moduleRepository.findAll();
@@ -121,6 +144,40 @@ public class ModuleService {
             }
         }
         moduleRepository.saveAll(modules);
+    }
+
+    // import
+    public List<ModuleEntity> importModules(List<ModuleEntity> modules) {
+        List<ModuleEntity> savedModules = new ArrayList<>();
+
+        for (ModuleEntity module : modules) {
+            // Validation
+            if (module.getIntitule() == null || module.getIntitule().trim().isEmpty()) {
+                throw new IllegalArgumentException("L'intitulé du module est obligatoire");
+            }
+
+            // Check if module already exists
+            Optional<ModuleEntity> existingModule = moduleRepository
+                    .findByIntitule(module.getIntitule());
+
+            if (existingModule.isPresent()) {
+                // Update existing module
+                ModuleEntity existing = existingModule.get();
+                existing.setSemestre(module.getSemestre());
+                existing.setHeuresTotales(module.getHeuresTotales());
+                existing.setHeuresCours(module.getHeuresCours());
+                existing.setHeuresTD(module.getHeuresTD());
+                existing.setHeuresTP(module.getHeuresTP());
+                existing.setAvecSortie(module.isAvecSortie());
+                existing. setNbrHeurSortie(module.getNbrHeurSortie());
+                savedModules.add(moduleRepository.save(existing));
+            } else {
+                // Create new module
+                savedModules.add(moduleRepository.save(module));
+            }
+        }
+
+        return savedModules;
     }
 
 }

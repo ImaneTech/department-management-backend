@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/enseignant")
@@ -18,12 +19,12 @@ public class EnseignantController {
 
 
     @Autowired
-    private EnseignantService enseignentService;
+    private EnseignantService enseignantService;
 
     @PostMapping
-    public ResponseEntity<?> addEnseignent(@RequestBody EnseignantEntity enseignent) {
+    public ResponseEntity<?> addEnseignent(@RequestBody EnseignantEntity enseignant) {
         try {
-            EnseignantEntity saved = enseignentService.addEnseignent(enseignent);
+            EnseignantEntity saved = enseignantService.addEnseignant(enseignant);
             return new ResponseEntity<>(saved, HttpStatus.CREATED);
         } catch (IllegalArgumentException e) {
             return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
@@ -31,23 +32,56 @@ public class EnseignantController {
     }
 
     @GetMapping
-    public List<EnseignantEntity> getAllEnseignents() {
-        return enseignentService.getAllEnseignents();
+    public List<EnseignantEntity> getAllEnseignants() {
+        return enseignantService.getAllEnseignants();
     }
 
+    //  Get by ID
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getEnseignantById(@PathVariable Long id) {
+        Optional<EnseignantEntity> enseignantOpt = enseignantService.getEnseignantById(id);
+        if (enseignantOpt.isPresent()) {
+            return new ResponseEntity<>(enseignantOpt.get(), HttpStatus.OK);
+        } else {
+            return new ResponseEntity<>("Enseignant non trouvé avec l'id : " + id, HttpStatus.NOT_FOUND);
+        }
+    }
 
     //  SUPPRESSION par ID
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteEnseignent(@PathVariable Long id) {
+    public ResponseEntity<?> deleteEnseignant(@PathVariable Long id) {
         try {
-            enseignentService.deleteEnseignent(id);
+            enseignantService.deleteEnseignent(id);
             return new ResponseEntity<>("Enseignant supprimé avec succès", HttpStatus.OK);
         } catch (IllegalArgumentException e) {
             return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
         }
 
+    }
+    @PutMapping("/{id}")
+    public ResponseEntity<?> updateEnseignant(@PathVariable Long id, @RequestBody EnseignantEntity enseignantDetails) {
+        try {
+            EnseignantEntity updated = enseignantService.updateEnseignant(id, enseignantDetails);
+            return new ResponseEntity<>(updated, HttpStatus.OK);
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            return new ResponseEntity<>("Erreur lors de la modification", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
 
 
+
+    @PostMapping("/import")
+    public ResponseEntity<?> importEnseignants(@RequestBody List<EnseignantEntity> enseignants) {
+        try {
+            List<EnseignantEntity> savedEnseignants = enseignantService.importEnseignants(enseignants);
+            return ResponseEntity.ok(savedEnseignants);
+        } catch (Exception e) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("Erreur lors de l'import: " + e.getMessage());
+        }
     }
 
 }
