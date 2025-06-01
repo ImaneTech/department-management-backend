@@ -2,7 +2,9 @@ package com.university.deptmgmt.department_management_backend.controller;
 
 import com.university.deptmgmt.department_management_backend.model.FiliereEntity;
 import com.university.deptmgmt.department_management_backend.repository.FiliereRepository;
+import com.university.deptmgmt.department_management_backend.service.FiliereService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,10 +17,13 @@ import java.util.Optional;
 public class FiliereController {
 
     private final FiliereRepository filiereRepository;
+    private final FiliereService filiereService;
 
     @Autowired
-    public FiliereController(FiliereRepository filiereRepository) {
+    public FiliereController(FiliereRepository filiereRepository,FiliereService filiereService ) {
         this.filiereRepository = filiereRepository;
+        this.filiereService  = filiereService;
+
     }
 
     // Create
@@ -29,6 +34,23 @@ public class FiliereController {
                 .ok()
                 .body(Map.of("message", "Filière créée avec succès", "filiere", saved));
     }
+
+    // Get by id
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getFiliereById(@PathVariable Long id) {
+        Optional<FiliereEntity> optionalFiliere = filiereRepository.findById(id);
+        if (optionalFiliere.isPresent()) {
+            return ResponseEntity.ok(optionalFiliere.get());
+        } else {
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "Filière non trouvée avec l'id " + id));
+        }
+    }
+
+
+
+
 
     // Read
     @GetMapping
@@ -71,6 +93,17 @@ public class FiliereController {
             return ResponseEntity.ok(Map.of("message", "Filière supprimée avec succès"));
         } else {
             return ResponseEntity.status(404).body(Map.of("message", "Filière non trouvée avec l'id " + id));
+        }
+    }
+    @PostMapping("/import")
+    public ResponseEntity<?> importFilieres(@RequestBody List<FiliereEntity> filieres) {
+        try {
+            List<FiliereEntity> savedFilieres = filiereService.importFilieres(filieres);
+            return ResponseEntity.ok(savedFilieres);
+        } catch (Exception e) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("Erreur lors de l'import: " + e.getMessage());
         }
     }
 }

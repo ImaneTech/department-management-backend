@@ -59,6 +59,7 @@ public class AuthenticationService {
         user.setLastName(request.getLastName());
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setDepartement(request.getDepartement());
 
         // Generate verification code and expiration (e.g. 15 minutes validity)
         String verificationCode = generateVerificationCode();
@@ -187,28 +188,32 @@ public class AuthenticationService {
     public void sendVerificationCodeEmail(String toEmail, String code) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(toEmail);
-        message.setSubject("Votre Code de Verification ");
-        message.setText("Your verification code is: " + code + "\nIt will expire in 10 minutes.");
+        message.setSubject("Votre code de vérification");
+        message.setText(
+                "Bonjour,\n\n" +
+                        "Voici votre code de vérification : " + code + "\n\n" +
+                        "⏳ Ce code est valable pendant 10 minutes. Veuillez ne pas le partager avec d'autres personnes.\n\n" +
+                        "Si vous n'avez pas initié cette demande, vous pouvez ignorer cet e-mail en toute sécurité.\n\n" +
+                        "Cordialement,\n" +
+                        "L'équipe de gestion du département."
+        );
+        System.out.println("Code d'envoi email exécuté");
         mailSender.send(message);
     }
 
-    private void sendResetEmail(String recipientEmail, String token) {
-        String subject = "Password Reset Request";
+
+    public void sendResetEmail(String toEmail, String token) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(toEmail);
+        String subject = "Demande de réinitialisation de mot de passe";
         String resetUrl = "http://localhost:3000/reset-password?token=" + token;
-        String message = "You requested a password reset. Click the link below to reset your password:\n\n" + resetUrl +
-                "\n\nThis link will expire in 1 hour.";
-
-        try {
-            SimpleMailMessage mailMessage = new SimpleMailMessage();
-            mailMessage.setTo(recipientEmail);
-            mailMessage.setSubject(subject);
-            mailMessage.setText(message);
-            mailMessage.setFrom("iman.zn01@gmail.com");
-
-            mailSender.send(mailMessage);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to send reset email: " + e.getMessage());
-        }
+        message.setSubject(subject);
+        message.setText( "Vous avez demandé à réinitialiser votre mot de passe. Veuillez cliquer sur le lien ci-dessous pour procéder à la réinitialisation :\n\n" + resetUrl +
+                "\n\n⚠️ Ce lien est valable pendant 1 heure. Passé ce délai, vous devrez effectuer une nouvelle demande.\n\n" +
+                "Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail en toute sécurité.");
+        System.out.println("Code d'envoi email exécuté");
+        mailSender.send(message);
     }
+
 
 }

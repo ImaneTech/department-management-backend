@@ -1,10 +1,15 @@
 package com.university.deptmgmt.department_management_backend.service;
-import com.itextpdf.text.*;
-import com.itextpdf.text.pdf.*;
-import com.university.deptmgmt.department_management_backend.model.EnseignantEntity;
-import com.university.deptmgmt.department_management_backend.model.PV;
 import com.university.deptmgmt.department_management_backend.repository.EnseignantRepository;
 import com.university.deptmgmt.department_management_backend.repository.PVRepository;
+import com.university.deptmgmt.department_management_backend.model.EnseignantEntity;
+import com.university.deptmgmt.department_management_backend.model.PV;
+
+
+
+import com.itextpdf.text.*;
+import com.itextpdf.text.pdf.*;
+
+
 import org.apache.poi.xwpf.usermodel.ParagraphAlignment;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -67,7 +72,10 @@ public class PVService {
         headerTable.setWidthPercentage(100);
         headerTable.setWidths(new int[]{1, 3, 1});
 
-        Image leftLogo = Image.getInstance("C:\\Users\\Saada\\OneDrive\\Escritorio\\pdf\\pfe\\logo-fst4.jpg");
+        Image leftLogo = Image.getInstance(
+                getClass().getClassLoader().getResource("static/images/logo_usms.png")
+
+        );
         leftLogo.scaleAbsolute(60f, 60f);
         PdfPCell leftCell = new PdfPCell(leftLogo);
         leftCell.setHorizontalAlignment(Element.ALIGN_LEFT);
@@ -82,7 +90,9 @@ public class PVService {
         centerCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
         centerCell.setBorder(Rectangle.NO_BORDER);
 
-        Image rightLogo = Image.getInstance("C:\\Users\\Saada\\OneDrive\\Escritorio\\pdf\\pfe\\logo-fst3.jpg");
+        Image rightLogo = Image.getInstance(
+                getClass().getClassLoader().getResource("static/images/logo_fstt.png")
+        );
         rightLogo.scaleAbsolute(60f, 60f);
         PdfPCell rightCell = new PdfPCell(rightLogo);
         rightCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
@@ -223,9 +233,9 @@ public class PVService {
         headerTable.setWidth("100%");
 
         // Logo gauche
-        try (InputStream imageStream = new FileInputStream("C:\\Users\\Saada\\OneDrive\\Escritorio\\pdf\\pfe\\logo-fst4.jpg")) {
+        try (InputStream imageStream = new FileInputStream("src/main/resources/static/images/logo_fstt.png")) {
             XWPFRun imageRun = headerTable.getRow(0).getCell(0).addParagraph().createRun();
-            imageRun.addPicture(imageStream, XWPFDocument.PICTURE_TYPE_JPEG, "logo-fst4.jpg", Units.toEMU(100), Units.toEMU(60));
+            imageRun.addPicture(imageStream, XWPFDocument.PICTURE_TYPE_JPEG, "logo_usms.png", Units.toEMU(100), Units.toEMU(60));
         } catch (InvalidFormatException e) {
             throw new IOException("Invalid image format", e);
         }
@@ -242,9 +252,9 @@ public class PVService {
         centerRun.setText("Béni Mellal");
 
         // Logo droit
-        try (InputStream imageStream = new FileInputStream("C:\\Users\\Saada\\OneDrive\\Escritorio\\pdf\\pfe\\logo-fst3.jpg")) {
+        try (InputStream imageStream = new FileInputStream("src/main/resources/static/images/logo_fstt.png")) {
             XWPFRun imageRun = headerTable.getRow(0).getCell(2).addParagraph().createRun();
-            imageRun.addPicture(imageStream, XWPFDocument.PICTURE_TYPE_JPEG, "logo-fst3.jpg", Units.toEMU(100), Units.toEMU(60));
+            imageRun.addPicture(imageStream, XWPFDocument.PICTURE_TYPE_JPEG, "logo-fstt.png", Units.toEMU(100), Units.toEMU(60));
         } catch (InvalidFormatException e) {
             throw new IOException("Invalid image format", e);
         }

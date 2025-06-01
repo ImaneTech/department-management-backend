@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 
 import java.util.Date;
 
-@Table(name="Enseignent")
+@Table(name="Enseignant")
 @Entity
 @Data
 @Builder

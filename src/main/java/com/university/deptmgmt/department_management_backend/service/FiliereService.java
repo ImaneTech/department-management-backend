@@ -41,9 +41,6 @@ public class FiliereService {
         return filiereRepository.findById(id);
     }
 
-   /* public Filiere getFiliereById(Long id) {
-        return filiereRepository.findById(id).orElse(null);
-    }*/
 
     public FiliereEntity updateFiliere(Long id, FiliereEntity filiereDetails) {
         return filiereRepository.findById(id).map(filiere -> {
@@ -126,6 +123,39 @@ public class FiliereService {
 
             filiereRepository.saveAll(filieres);
         }
+    }
+
+    public List<FiliereEntity> importFilieres(List<FiliereEntity> filieres) {
+        List<FiliereEntity> savedFilieres = new ArrayList<>();
+
+        for (FiliereEntity filiere : filieres) {
+            // Validation des données
+            if (filiere.getNom() == null || filiere.getNom().trim().isEmpty()) {
+                throw new IllegalArgumentException("Le nom de la filière est obligatoire");
+            }
+
+            // Vérifier si la filière existe déjà
+            Optional<FiliereEntity> existingFiliere = filiereRepository.findByNom(filiere.getNom());
+            if (existingFiliere.isPresent()) {
+                // Mise à jour de la filière existante
+                FiliereEntity existing = existingFiliere.get();
+                existing.setCycle(filiere.getCycle());
+                existing.setEtat(filiere.getEtat());
+                existing.setNombreSemestre(filiere.getNombreSemestre());
+                existing.setCapacite(filiere.getCapacite());
+                existing.setNiveauAdmission(filiere.getNiveauAdmission());
+                existing.setDateCreation(filiere.getDateCreation());
+                existing.setResponsable(filiere.getResponsable());
+                existing.setDepartement(filiere.getDepartement());
+                existing.setDescription(filiere.getDescription());
+                savedFilieres.add(filiereRepository.save(existing));
+            } else {
+                // Création d'une nouvelle filière
+                savedFilieres.add(filiereRepository.save(filiere));
+            }
+        }
+
+        return savedFilieres;
     }
 
 }

@@ -14,6 +14,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 
@@ -27,14 +28,18 @@ public class EnseignantService {
         this.enseignantRepository = enseignantRepository;
     }
 
-    public EnseignantEntity addEnseignent(EnseignantEntity enseignent) {
-        if (enseignent.getNom() == null || enseignent.getEmail() == null) {
+    public EnseignantEntity addEnseignant(EnseignantEntity enseignant) {
+        if (enseignant.getNom() == null || enseignant.getEmail() == null) {
             throw new IllegalArgumentException("Nom et Email sont obligatoires.");
         }
-        return enseignantRepository.save(enseignent);
+        return enseignantRepository.save(enseignant);
+    }
+    public Optional<EnseignantEntity> getEnseignantById(Long id) {
+        return enseignantRepository.findById(id);
     }
 
-    public List<EnseignantEntity> getAllEnseignents() {
+
+    public List<EnseignantEntity> getAllEnseignants() {
         return enseignantRepository.findAll();
     }
 
@@ -46,6 +51,23 @@ public class EnseignantService {
         enseignantRepository.deleteById(id);
     }
 
+
+
+    public EnseignantEntity updateEnseignant(Long id, EnseignantEntity enseignantDetails) {
+        EnseignantEntity existing = enseignantRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Enseignant non trouvé avec id " + id));
+
+        if (enseignantDetails.getNom() != null) existing.setNom(enseignantDetails.getNom());
+        if (enseignantDetails.getPrenom() != null) existing.setPrenom(enseignantDetails.getPrenom());
+        if (enseignantDetails.getTelephone() != null) existing.setTelephone(enseignantDetails.getTelephone());
+        if (enseignantDetails.getEmail() != null) existing.setEmail(enseignantDetails.getEmail());
+        if (enseignantDetails.getDateNaissance() != null) existing.setDateNaissance(enseignantDetails.getDateNaissance());
+        if (enseignantDetails.getAdresse() != null) existing.setAdresse(enseignantDetails.getAdresse());
+        if (enseignantDetails.getSexe() != null) existing.setSexe(enseignantDetails.getSexe());
+        if (enseignantDetails.getStatus() != null) existing.setStatus(enseignantDetails.getStatus());
+
+        return enseignantRepository.save(existing);
+    }
 
     public void saveFromExcel(MultipartFile file) throws Exception {
         List<EnseignantEntity> enseignants = new ArrayList<>();
@@ -76,5 +98,39 @@ public class EnseignantService {
         enseignantRepository.saveAll(enseignants);
     }
 
+    public List<EnseignantEntity> importEnseignants(List<EnseignantEntity> enseignants) {
+        List<EnseignantEntity> savedEnseignants = new ArrayList<>();
 
+        for (EnseignantEntity enseignant : enseignants) {
+            // Validation
+            if (enseignant.getNom() == null || enseignant.getNom().trim().isEmpty()) {
+                throw new IllegalArgumentException("Le nom de l'enseignant est obligatoire");
+            }
+            if (enseignant.getEmail() == null || enseignant.getEmail().trim().isEmpty()) {
+                throw new IllegalArgumentException("L'email de l'enseignant est obligatoire");
+            }
+
+
+            Optional<EnseignantEntity> existingEnseignant = enseignantRepository
+                    .findByEmail(enseignant.getEmail());
+
+            if (existingEnseignant.isPresent()) {
+                // Update existing teacher
+                EnseignantEntity existing = existingEnseignant.get();
+                existing.setNom(enseignant.getNom());
+                existing.setPrenom(enseignant.getPrenom());
+                existing.setTelephone(enseignant.getTelephone());
+                existing.setDateNaissance(enseignant.getDateNaissance());
+                existing.setAdresse(enseignant.getAdresse());
+                existing.setSexe(enseignant.getSexe());
+                existing.setStatus(enseignant.getStatus());
+                savedEnseignants.add(enseignantRepository.save(existing));
+            } else {
+
+                savedEnseignants.add(enseignantRepository.save(enseignant));
+            }
+        }
+
+        return savedEnseignants;
+    }
 }

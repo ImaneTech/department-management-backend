@@ -125,4 +125,8 @@ public class ModuleEntity {
     public void setSemestre(String semestre) {
         this.semestre = semestre;
     }
+
+
 }
+
+
