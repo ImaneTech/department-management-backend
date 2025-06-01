@@ -13,6 +13,7 @@ import java.util.List;
 @CrossOrigin(origins = "http://localhost:3000")
 public class ChargeController {
 
+
     private final ChargeService chargeService;
 
     // ✅ Enregistrer une liste de charges

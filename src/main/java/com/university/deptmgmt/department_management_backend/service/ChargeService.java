@@ -17,6 +17,7 @@ public class ChargeService {
         return chargeRepository.saveAll(charges);
     }
 
+
     public List<Charge> getAllCharges() {
         return chargeRepository.findAll();
     }
