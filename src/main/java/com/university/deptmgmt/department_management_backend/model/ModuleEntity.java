@@ -36,9 +36,14 @@ public class ModuleEntity {
     @Column(name = "nbr_heur_TP")
     private Integer heuresTP;
 
-    @Column(name = "Nbr_heur_SORTIE")
+   // @Column(name = "Nbr_heur_SORTIE")
    // private Integer Nbr_heur_SORTIE;
-    @JsonProperty("Nbr_heur_SORTIE") // permet de lier le JSON venant du frontend
+   // @JsonProperty("Nbr_heur_SORTIE") // permet de lier le JSON venant du frontend
+
+
+    @Column(name = "NbrheurSortie")
+    @JsonProperty("NbrheurSortie")
+
     private Integer nbrHeurSortie;
 
     @Column(name = "SEMESTRE")

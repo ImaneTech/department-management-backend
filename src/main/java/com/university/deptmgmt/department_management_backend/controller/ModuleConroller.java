@@ -10,26 +10,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-/*
-@RestController
-@RequestMapping("/modules")
-@CrossOrigin(origins="*")
-public class ModuleConroller {
 
-@Autowired
-private ModuleService moduleService;
-
-@PostMapping
-public ModuleEntity addModule(@RequestBody ModuleEntity module) {
-    return moduleService .addModule(module);}
-
-    @GetMapping
-    public List<ModuleEntity> getAllModules()
-    {
-        return moduleService.getAllModules();
-    }
-}
-*/
 
 @RestController
 @RequestMapping("/modules")
@@ -38,6 +19,10 @@ public class ModuleConroller {
 
     @Autowired
     private ModuleService moduleService;
+
+    @Autowired
+    private ModuleRepository moduleRepository;
+
 
     @PostMapping
     public ResponseEntity<?> addModule(@RequestBody ModuleEntity module) {
@@ -55,6 +40,15 @@ public class ModuleConroller {
         return moduleService.getAllModules();
     }
 
+
+    // GET /api/modules/{id} → retourne un module par ID
+    @GetMapping("/{id}")
+    public ResponseEntity<ModuleEntity> getModuleById(@PathVariable Long id) {
+        return moduleRepository.findById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteModule(@PathVariable Long id) {
         boolean deleted = moduleService.deleteModule(id);
@@ -65,18 +59,6 @@ public class ModuleConroller {
         }
     }
 
-/*
-    @PutMapping("/{id}")
-    public ResponseEntity<?> updateModule(@PathVariable Long id, @RequestBody ModuleEntity updatedModule) {
-        try {
-            ModuleEntity module = moduleService.updateModule(id, updatedModule);
-            return new ResponseEntity<>(module, HttpStatus.OK);
-        } catch (IllegalArgumentException e) {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
-        } catch (RuntimeException e) {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
-        }
-    }*/
 
 
 }

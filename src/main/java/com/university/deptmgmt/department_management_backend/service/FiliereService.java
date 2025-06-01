@@ -41,6 +41,10 @@ public class FiliereService {
         return filiereRepository.findById(id);
     }
 
+   /* public Filiere getFiliereById(Long id) {
+        return filiereRepository.findById(id).orElse(null);
+    }*/
+
     public FiliereEntity updateFiliere(Long id, FiliereEntity filiereDetails) {
         return filiereRepository.findById(id).map(filiere -> {
             filiere.setCode(filiereDetails.getCode());

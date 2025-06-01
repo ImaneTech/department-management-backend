@@ -55,6 +55,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ModuleService {
@@ -121,6 +122,10 @@ public class ModuleService {
             }
         }
         moduleRepository.saveAll(modules);
+    }
+
+    public Optional<ModuleEntity> getModuleById(Long id) {
+        return moduleRepository.findById(id);
     }
 
 }
