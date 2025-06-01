@@ -36,7 +36,6 @@ public class Charge {
 
     private String coordinateur;
 
-
    @Column(name = "total_Heures")
     private int totalHeures;
 

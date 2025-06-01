@@ -10,7 +10,6 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class ChargeService {
-
     private final ChargeRepository chargeRepository;
 
     public List<Charge> saveAllCharges(List<Charge> charges) {
