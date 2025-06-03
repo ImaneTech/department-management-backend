@@ -61,9 +61,9 @@ public class ModuleController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> getModuleById(@PathVariable Long id) {
+    public ResponseEntity<?> getModuleById(@PathVariable Long idModule) {
         try {
-            ModuleEntity module = moduleService.getModuleById(id);
+            ModuleEntity module = moduleService.getModuleById(idModule);
             return new ResponseEntity<>(module, HttpStatus.OK);
         } catch (RuntimeException e) {
             return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
@@ -77,8 +77,8 @@ public class ModuleController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteModule(@PathVariable Long id) {
-        boolean deleted = moduleService.deleteModule(id);
+    public ResponseEntity<String> deleteModule(@PathVariable Long idModule) {
+        boolean deleted = moduleService.deleteModule(idModule);
         if (deleted) {
             return ResponseEntity.ok("Module supprimé avec succès.");
         } else {
@@ -88,9 +88,9 @@ public class ModuleController {
 
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateModule(@PathVariable Long id, @RequestBody ModuleEntity updatedModule) {
+    public ResponseEntity<?> updateModule(@PathVariable Long idModule, @RequestBody ModuleEntity updatedModule) {
         try {
-            ModuleEntity module = moduleService.updateModule(id, updatedModule);
+            ModuleEntity module = moduleService.updateModule(idModule, updatedModule);
             return new ResponseEntity<>(module, HttpStatus.OK);
         } catch (IllegalArgumentException e) {
             return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);

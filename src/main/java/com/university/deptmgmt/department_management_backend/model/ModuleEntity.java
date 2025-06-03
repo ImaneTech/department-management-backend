@@ -54,6 +54,7 @@ public class ModuleEntity {
     private boolean avecSortie;
 
 
+
     public boolean isAvecSortie() {
         return avecSortie;
     }
