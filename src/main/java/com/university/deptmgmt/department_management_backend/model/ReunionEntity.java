@@ -51,6 +51,9 @@ public class ReunionEntity {
     private etat etat;
 
 
+    @Column(name = "categorie")
+    @Enumerated(EnumType.STRING)
+    private CategorieReunion categorie;
 
     @ManyToMany
     @JoinTable(
@@ -78,8 +81,27 @@ public class ReunionEntity {
             joinColumns = @JoinColumn(name = "reunion_id"),
             inverseJoinColumns = @JoinColumn(name = "enseignant_id")
     )
+
+
+
+
+
     private List<EnseignantEntity> absents;
 
+
+
+    @Column(name = "pv_file_path")
+    private String pvFilePath;
+
+    @Lob
+    @Column(name = "pv_file_data")
+    private byte[] pvFileData;
+
+    @Column(name = "pv_file_name")
+    private String pvFileName;
+
+    @Column(name = "pv_file_type")
+    private String pvFileType;
 
 
 

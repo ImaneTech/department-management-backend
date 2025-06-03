@@ -252,7 +252,7 @@ public class PVService {
         centerRun.setText("Béni Mellal");
 
         // Logo droit
-        try (InputStream imageStream = new FileInputStream("src/main/resources/static/images/logo_fstt.png")) {
+        try (InputStream imageStream = new FileInputStream("src/main/resources/static/images/logo_usms.png")) {
             XWPFRun imageRun = headerTable.getRow(0).getCell(2).addParagraph().createRun();
             imageRun.addPicture(imageStream, XWPFDocument.PICTURE_TYPE_JPEG, "logo-fstt.png", Units.toEMU(100), Units.toEMU(60));
         } catch (InvalidFormatException e) {

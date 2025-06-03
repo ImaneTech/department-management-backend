@@ -7,11 +7,20 @@ import com.university.deptmgmt.department_management_backend.repository.Enseigna
 import com.university.deptmgmt.department_management_backend.repository.ReunionRepository;
 import jakarta.persistence.EntityNotFoundException;
 
+import lombok.Value;
 import org.springframework.stereotype.Service;
 //import org.springframework.transaction.annotation.Transactional;
 import jakarta.transaction.Transactional;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.web.multipart.MultipartFile;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 @Service
 public class ReunionService {
@@ -100,4 +109,52 @@ public class ReunionService {
     }
 
 
+/*
+
+    @Transactional
+    public ReunionEntity uploadPvFile(Long reunionId, MultipartFile file) {
+        ReunionEntity reunion = reunionRepository.findById(reunionId)
+                .orElseThrow(() -> new RuntimeException("Réunion non trouvée"));
+
+        try {
+            String uploadDir = "uploads/pv";
+            Files.createDirectories(Paths.get(uploadDir));
+
+            String fileName = "pv_" + reunionId + "_" + file.getOriginalFilename();
+            Path filePath = Paths.get(uploadDir, fileName);
+            Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+
+            // Pour accès via HTTP
+            reunion.setPvFilePath("/uploads/pv/" + fileName);
+
+            return reunionRepository.save(reunion);
+        } catch (IOException e) {
+            throw new RuntimeException("Erreur lors de l'upload du PV : " + e.getMessage(), e);
+        }
+    }
+*/
+
+
+    @Transactional
+    public ReunionEntity uploadPvFile(Long reunionId, MultipartFile file) {
+        ReunionEntity reunion = reunionRepository.findById(reunionId)
+                .orElseThrow(() -> new RuntimeException("Réunion non trouvée"));
+
+        try {
+            reunion.setPvFileData(file.getBytes());
+            reunion.setPvFileName(file.getOriginalFilename());
+            reunion.setPvFileType(file.getContentType());
+
+            return reunionRepository.save(reunion);
+        } catch (IOException e) {
+            throw new RuntimeException("Erreur lors de la lecture du fichier : " + e.getMessage(), e);
+        }
+    }
+
 }
+
+
+
+
+
+

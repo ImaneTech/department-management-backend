@@ -6,11 +6,17 @@ import com.university.deptmgmt.department_management_backend.dto.EtatDTO;
 import com.university.deptmgmt.department_management_backend.model.EnseignantEntity;
 import com.university.deptmgmt.department_management_backend.model.ReunionEntity;
 import com.university.deptmgmt.department_management_backend.service.ReunionService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
-
+import org.springframework.web.multipart.MultipartFile;
     @RestController
     @RequestMapping("/reunions")
 
@@ -84,6 +90,35 @@ import java.util.List;
             } else {
                 return ResponseEntity.notFound().build();
             }
+        }
+
+@PostMapping("/{id}/upload-pv")
+public ResponseEntity<?> uploadPv(@PathVariable Long id, @RequestParam("file") MultipartFile file) {
+    if (file.isEmpty()) {
+        return ResponseEntity.badRequest().body("Le fichier est vide");
+    }
+
+    try {
+        ReunionEntity updated = reunionService.uploadPvFile(id, file);
+        return ResponseEntity.ok(updated); // renvoyer la réunion mise à jour
+    } catch (RuntimeException e) {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+    }
+}
+
+
+
+        @GetMapping("/{id}/pv-file")
+        public ResponseEntity<byte[]> downloadPvFile(@PathVariable Long id) {
+            ReunionEntity reunion = reunionService.getReunionById(id);
+            if (reunion == null || reunion.getPvFileData() == null) {
+                return ResponseEntity.notFound().build();
+            }
+
+            return ResponseEntity.ok()
+                    .header("Content-Disposition", "inline; filename=\"" + reunion.getPvFileName() + "\"")
+                    .header("Content-Type", reunion.getPvFileType())
+                    .body(reunion.getPvFileData());
         }
 
 
