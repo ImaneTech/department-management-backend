@@ -89,7 +89,6 @@ public class ReunionEntity {
     private List<EnseignantEntity> absents;
 
 
-
     @Column(name = "pv_file_path")
     private String pvFilePath;
 
