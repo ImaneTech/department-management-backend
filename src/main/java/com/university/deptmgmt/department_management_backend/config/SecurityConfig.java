@@ -47,17 +47,12 @@ public class SecurityConfig {
         return http
                 .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
-
-                .authorizeHttpRequests(auth -> auth
-                        .anyRequest().permitAll()
-                )
-
-               /* .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login/**", "/register/**", "/refresh_token/**", "/verify-code/**", "/forgot-password/**" , "/reset-password/**").permitAll()
+ .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/login/**", "/register/**", "/refresh_token/**", "/verify-code/**", "/forgot-password/**" , "/reset-password/**", "/departements/**").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .anyRequest().authenticated()
                 )
-*/
+
                 .userDetailsService(userDetailsServiceImp)
 
                 .sessionManagement(session -> session
