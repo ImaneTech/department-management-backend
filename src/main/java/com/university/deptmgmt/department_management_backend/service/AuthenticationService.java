@@ -2,8 +2,10 @@ package com.university.deptmgmt.department_management_backend.service;
 
 
 import com.university.deptmgmt.department_management_backend.model.AuthenticationResponse;
+import com.university.deptmgmt.department_management_backend.model.Departement;
 import com.university.deptmgmt.department_management_backend.model.Token;
 import com.university.deptmgmt.department_management_backend.model.User;
+import com.university.deptmgmt.department_management_backend.repository.DepartementRepository;
 import com.university.deptmgmt.department_management_backend.repository.TokenRepository;
 import com.university.deptmgmt.department_management_backend.repository.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
@@ -31,6 +33,7 @@ public class AuthenticationService {
     private final JavaMailSender mailSender;
 
     private final TokenRepository tokenRepository;
+    private final DepartementRepository departementRepository;
 
     private final AuthenticationManager authenticationManager;
 
@@ -39,41 +42,47 @@ public class AuthenticationService {
                                  JwtService jwtService,
                                  TokenRepository tokenRepository,
                                  AuthenticationManager authenticationManager,
-                                 JavaMailSender mailSender) {
+                                 JavaMailSender mailSender, DepartementRepository departementRepository) {
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.tokenRepository = tokenRepository;
         this.authenticationManager = authenticationManager;
         this.mailSender = mailSender;
+        this.departementRepository = departementRepository;
     }
-
     public AuthenticationResponse register(User request) {
 
-        if(repository.findByEmail(request.getUsername()).isPresent()) {
-            return new AuthenticationResponse(null, null, "User already exist");
+        if (repository.findByEmail(request.getEmail()).isPresent()) {
+            return new AuthenticationResponse(null, null, "User already exists");
         }
 
+        // ✅ Safely retrieve department ID from the request
+        if (request.getDepartement() == null || request.getDepartement().getId() == null) {
+            return new AuthenticationResponse(null, null, "Department is required");
+        }
+
+        // ✅ Fetch managed department entity
+        Departement dept = departementRepository.findById(request.getDepartement().getId())
+                .orElseThrow(() -> new RuntimeException("Invalid department ID"));
+
+        // Create and populate user
         User user = new User();
         user.setFirstName(request.getFirstName());
         user.setLastName(request.getLastName());
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setDepartement(request.getDepartement());
+        user.setDepartement(dept); // ✅ Set managed department
 
-        // Generate verification code and expiration (e.g. 15 minutes validity)
+        // Verification code
         String verificationCode = generateVerificationCode();
         user.setVerificationCode(verificationCode);
         user.setCodeExpiration(LocalDateTime.now().plusMinutes(15));
         user.setVerified(false);
 
-        user = repository.save(user);
-
-        // Send verification code to user email
+        repository.save(user);
         sendVerificationCodeEmail(user.getEmail(), verificationCode);
 
-        // You can choose to not generate tokens yet until verification is done
-        // Return a response indicating that user must verify email
         return new AuthenticationResponse(null, null, "User registered successfully. Please verify your email.");
     }
 

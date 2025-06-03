@@ -28,8 +28,14 @@ public class ChargeController {
     }
 
     // ✅ Récupérer les charges par enseignant
-    @GetMapping("/enseignant/{nom}")
-    public List<Charge> getChargesByEnseignant(@PathVariable String nom) {
-        return chargeService.getChargesByEnseignant(nom);
+    @GetMapping("/enseignant/{enseignantId}")
+    public List<Charge> getChargesByEnseignant(@PathVariable Long enseignantId) {
+        return chargeService.getChargesByEnseignant(enseignantId);
+    }
+
+    // ✅ Récupérer les charges par coordinateur
+    @GetMapping("/coordinateur/{coordinateurId}")
+    public List<Charge> getChargesByCoordinateur(@PathVariable Long coordinateurId) {
+        return chargeService.getChargesByCoordinateur(coordinateurId);
     }
 }

@@ -70,17 +70,24 @@ public class PVService {
         // --------- LOGOS & EN-TÊTE ---------
         PdfPTable headerTable = new PdfPTable(3);
         headerTable.setWidthPercentage(100);
-        headerTable.setWidths(new int[]{1, 3, 1});
+        headerTable.setWidths(new int[]{2, 5, 2});
 
+
+// --------- Logo gauche ---------
         Image leftLogo = Image.getInstance(
                 getClass().getClassLoader().getResource("static/images/logo_usms.png")
-
         );
-        leftLogo.scaleAbsolute(60f, 60f);
+        leftLogo.scaleAbsolute(150f, (107f / 345f) * 150f);
         PdfPCell leftCell = new PdfPCell(leftLogo);
-        leftCell.setHorizontalAlignment(Element.ALIGN_LEFT);
         leftCell.setBorder(Rectangle.NO_BORDER);
+        leftCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+        leftCell.setPadding(3f);
+        leftLogo.setAlignment(Image.ALIGN_LEFT);
+        leftCell.setHorizontalAlignment(Element.ALIGN_LEFT);
 
+
+
+// --------- Texte central ---------
         Paragraph headerText = new Paragraph("Université Sultan Moulay Slimane\nFaculté des Sciences et Techniques\nBéni Mellal",
                 FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12));
         headerText.setAlignment(Element.ALIGN_CENTER);
@@ -89,20 +96,30 @@ public class PVService {
         centerCell.setHorizontalAlignment(Element.ALIGN_CENTER);
         centerCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
         centerCell.setBorder(Rectangle.NO_BORDER);
+        centerCell.setPadding(3f);
 
+// --------- Logo droite ---------
         Image rightLogo = Image.getInstance(
                 getClass().getClassLoader().getResource("static/images/logo_fstt.png")
         );
-        rightLogo.scaleAbsolute(60f, 60f);
-        PdfPCell rightCell = new PdfPCell(rightLogo);
-        rightCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
+        rightLogo.scaleAbsolute(150f, (168f / 651f) * 150f);
+        rightLogo.setAlignment(Image.ALIGN_RIGHT);
+
+        PdfPCell rightCell = new PdfPCell();
+        rightCell.addElement(rightLogo);
         rightCell.setBorder(Rectangle.NO_BORDER);
+        rightCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+        rightCell.setPadding(3f);
+        rightLogo.setAlignment(Image.ALIGN_RIGHT);
+        rightCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
+
 
         headerTable.addCell(leftCell);
         headerTable.addCell(centerCell);
         headerTable.addCell(rightCell);
 
         document.add(headerTable);
+
 
         // Séparateur
         Paragraph line = new Paragraph("__________________________________________________________________________");
@@ -233,9 +250,12 @@ public class PVService {
         headerTable.setWidth("100%");
 
         // Logo gauche
-        try (InputStream imageStream = new FileInputStream("src/main/resources/static/images/logo_fstt.png")) {
-            XWPFRun imageRun = headerTable.getRow(0).getCell(0).addParagraph().createRun();
-            imageRun.addPicture(imageStream, XWPFDocument.PICTURE_TYPE_JPEG, "logo_usms.png", Units.toEMU(100), Units.toEMU(60));
+        try (InputStream imageStream = new FileInputStream("src/main/resources/static/images/logo_usms.png")) {
+            XWPFParagraph leftPara = headerTable.getRow(0).getCell(0).addParagraph();
+            leftPara.setAlignment(ParagraphAlignment.LEFT);
+
+            XWPFRun imageRun = leftPara.createRun();
+            imageRun.addPicture(imageStream, XWPFDocument.PICTURE_TYPE_PNG, "logo_usms.png", Units.toEMU(120), Units.toEMU(80));
         } catch (InvalidFormatException e) {
             throw new IOException("Invalid image format", e);
         }
@@ -253,8 +273,11 @@ public class PVService {
 
         // Logo droit
         try (InputStream imageStream = new FileInputStream("src/main/resources/static/images/logo_fstt.png")) {
-            XWPFRun imageRun = headerTable.getRow(0).getCell(2).addParagraph().createRun();
-            imageRun.addPicture(imageStream, XWPFDocument.PICTURE_TYPE_JPEG, "logo-fstt.png", Units.toEMU(100), Units.toEMU(60));
+            XWPFParagraph rightPara = headerTable.getRow(0).getCell(2).addParagraph();
+            rightPara.setAlignment(ParagraphAlignment.RIGHT);
+
+            XWPFRun imageRun = rightPara.createRun();
+            imageRun.addPicture(imageStream, XWPFDocument.PICTURE_TYPE_PNG, "logo_fstt.png", Units.toEMU(120), Units.toEMU(80));
         } catch (InvalidFormatException e) {
             throw new IOException("Invalid image format", e);
         }

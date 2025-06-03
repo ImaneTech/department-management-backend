@@ -2,6 +2,7 @@ package com.university.deptmgmt.department_management_backend.controller;
 
 import com.university.deptmgmt.department_management_backend.dto.ForgotPasswordRequest;
 import com.university.deptmgmt.department_management_backend.dto.ResetPasswordRequest;
+import com.university.deptmgmt.department_management_backend.dto.UserResponse;
 import com.university.deptmgmt.department_management_backend.model.AuthenticationResponse;
 import com.university.deptmgmt.department_management_backend.model.Token;
 import com.university.deptmgmt.department_management_backend.model.User;
@@ -20,6 +21,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -145,4 +147,13 @@ public class AuthenticationController {
             return ResponseEntity.badRequest().body(new MessageResponse("Error: " + e.getMessage()));
         }
     }
+
+
+
+    @GetMapping("/me")
+    public ResponseEntity<UserResponse> getUserProfile(Principal principal) {
+        return ResponseEntity.ok(userService.getUserProfile(principal.getName()));
+    }
+
+
 }

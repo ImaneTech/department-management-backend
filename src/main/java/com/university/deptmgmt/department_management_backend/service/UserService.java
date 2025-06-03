@@ -1,22 +1,30 @@
 package com.university.deptmgmt.department_management_backend.service;
 
+import com.university.deptmgmt.department_management_backend.dto.CreateUserRequest;
+import com.university.deptmgmt.department_management_backend.dto.UserResponse;
+import com.university.deptmgmt.department_management_backend.model.Departement;
 import com.university.deptmgmt.department_management_backend.model.User;
+import com.university.deptmgmt.department_management_backend.repository.DepartementRepository;
 import com.university.deptmgmt.department_management_backend.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
-
 @Service
 public class UserService {
-
     private final UserRepository userRepository;
+    private final DepartementRepository departementRepository;
+    public final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository) {
+    @Autowired
+    public UserService(UserRepository userRepository, DepartementRepository departementRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.departementRepository = departementRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public List<User> allUsers() {
@@ -27,7 +35,32 @@ public class UserService {
         return userRepository.findById(id);
     }
 
-    public User save(User user) {
+    public Optional<Departement> findDepartementById(Long id) {
+        return departementRepository.findById(id);
+    }
+
+    public User createUser(CreateUserRequest dto) {
+        Departement departement = departementRepository.findById(dto.getDepartementId())
+                .orElseThrow(() -> new RuntimeException("Department not found"));
+
+        // Debug output to check if departement is found
+        System.out.println("Departement found: " + departement.getName() + " (ID: " + departement.getId() + ")");
+
+        User user = new User();
+        user.setFirstName(dto.getFirstName());
+        user.setLastName(dto.getLastName());
+        user.setEmail(dto.getEmail());
+
+        // Hash the password before saving
+        user.setPassword(passwordEncoder.encode(dto.getPassword()));
+
+        user.setDepartement(departement);
+
+        return userRepository.save(user);
+    }
+
+
+    public User saveUser(User user) {
         return userRepository.save(user);
     }
 
@@ -53,19 +86,22 @@ public class UserService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
     }
 
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-
-
     @Transactional
     public void updatePassword(User user, String newPassword) {
-        // Encrypt the password
         user.setPassword(passwordEncoder.encode(newPassword));
-
-        // Save the updated user
         userRepository.save(user);
     }
 
+    public UserResponse getUserProfile(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
 
+        return new UserResponse(
+                user.getEmail(),
+                user.getFirstName(),
+                user.getLastName(),
+                user.getDepartement().getId()
+        );
+    }
 }
+

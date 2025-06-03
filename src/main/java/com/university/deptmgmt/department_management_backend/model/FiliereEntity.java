@@ -8,6 +8,7 @@ import java.time.LocalDate;
 public class FiliereEntity {
 
     @Id
+    @Column(name = "filiere_id")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 

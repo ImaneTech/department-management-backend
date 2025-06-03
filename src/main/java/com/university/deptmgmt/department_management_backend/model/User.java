@@ -43,6 +43,10 @@ public class User implements UserDetails {
     @Column(name = "password")
     private String password;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "departement_id")
+    private Departement departement;
+
 
     @Setter
     @Getter
@@ -102,4 +106,19 @@ public class User implements UserDetails {
         return Collections.emptyList(); // No roles provided
     }
 
+    public Departement getDepartement() {
+        return departement;
+    }
+
+    public void setDepartement(Departement departement) {
+        this.departement = departement;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
 }
