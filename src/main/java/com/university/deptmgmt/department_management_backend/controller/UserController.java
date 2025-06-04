@@ -1,6 +1,7 @@
 package com.university.deptmgmt.department_management_backend.controller;
 
 import com.university.deptmgmt.department_management_backend.dto.CreateUserRequest;
+import com.university.deptmgmt.department_management_backend.dto.PasswordChangeRequest;
 import com.university.deptmgmt.department_management_backend.dto.UserDto;
 import com.university.deptmgmt.department_management_backend.dto.UserResponse;
 import com.university.deptmgmt.department_management_backend.model.User;
@@ -94,6 +95,64 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
+
+
+    // GET /users/profile -> get current user profile
+    @GetMapping("/profile")
+    public ResponseEntity<UserResponse> getCurrentUserProfile(Principal principal) {
+        UserResponse profile = userService.getUserProfile(principal.getName());
+        return ResponseEntity.ok(profile);
+    }
+
+    // PUT /users/profile -> update current user profile
+    @PutMapping("/profile")
+    public ResponseEntity<UserResponse> updateProfile(
+            Principal principal,
+            @RequestBody CreateUserRequest request) {
+        User user = userService.getUserByUsername(principal.getName());
+
+        // Update user information
+        user.setFirstName(request.getFirstName());
+        user.setLastName(request.getLastName());
+        user.setEmail(request.getEmail());
+
+        // Update department if provided
+        if (request.getDepartementId() != null) {
+            userService.findDepartementById(request.getDepartementId())
+                    .ifPresent(user::setDepartement);
+        }
+
+        User updatedUser = userService.saveUser(user);
+
+        UserResponse response = new UserResponse(
+                updatedUser.getEmail(),
+                updatedUser.getFirstName(),
+                updatedUser.getLastName(),
+                updatedUser.getDepartement() != null ? updatedUser.getDepartement().getId() : null
+        );
+
+        return ResponseEntity.ok(response);
+    }
+
+
+    // POST /users/change-password -> change password
+    @PostMapping("/change-password")
+    public ResponseEntity<?> changePassword(
+            Principal principal,
+            @RequestBody PasswordChangeRequest request) {
+        User user = userService.getUserByUsername(principal.getName());
+
+        // Verify current password
+        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Current password is incorrect");
+        }
+
+        // Update password
+        userService.updatePassword(user, request.getNewPassword());
+
+        return ResponseEntity.ok().build();
+    }
 
 
 

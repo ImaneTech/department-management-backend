@@ -67,37 +67,47 @@ public class PVService {
         PdfWriter.getInstance(document, byteArrayOutputStream);
         document.open();
 
-        // --------- LOGOS & EN-TÊTE ---------
         PdfPTable headerTable = new PdfPTable(3);
         headerTable.setWidthPercentage(100);
         headerTable.setWidths(new int[]{1, 3, 1});
 
+// LEFT LOGO (USMS)
         Image leftLogo = Image.getInstance(
                 getClass().getClassLoader().getResource("static/images/logo_usms.png")
-
         );
-        leftLogo.scaleAbsolute(60f, 60f);
+        leftLogo.scaleToFit(100f, 60f); // max width = 100, max height = 60
         PdfPCell leftCell = new PdfPCell(leftLogo);
-        leftCell.setHorizontalAlignment(Element.ALIGN_LEFT);
         leftCell.setBorder(Rectangle.NO_BORDER);
+        leftCell.setHorizontalAlignment(Element.ALIGN_LEFT);
+        leftCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+        leftCell.setPaddingLeft(5f);
 
-        Paragraph headerText = new Paragraph("Université Sultan Moulay Slimane\nFaculté des Sciences et Techniques\nBéni Mellal",
-                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12));
+// CENTER TEXT
+        Paragraph headerText = new Paragraph(
+                "Université Sultan Moulay Slimane\nFaculté des Sciences et Techniques\nBéni Mellal",
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12)
+        );
         headerText.setAlignment(Element.ALIGN_CENTER);
+
         PdfPCell centerCell = new PdfPCell();
         centerCell.addElement(headerText);
+        centerCell.setBorder(Rectangle.NO_BORDER);
         centerCell.setHorizontalAlignment(Element.ALIGN_CENTER);
         centerCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
-        centerCell.setBorder(Rectangle.NO_BORDER);
+        centerCell.setPadding(5f);
 
+// RIGHT LOGO (FST)
         Image rightLogo = Image.getInstance(
                 getClass().getClassLoader().getResource("static/images/logo_fstt.png")
         );
-        rightLogo.scaleAbsolute(60f, 60f);
+        rightLogo.scaleToFit(120f, 60f); // FST est plus large à la base
         PdfPCell rightCell = new PdfPCell(rightLogo);
-        rightCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
         rightCell.setBorder(Rectangle.NO_BORDER);
+        rightCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
+        rightCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+        rightCell.setPaddingRight(5f);
 
+// ADD TO TABLE
         headerTable.addCell(leftCell);
         headerTable.addCell(centerCell);
         headerTable.addCell(rightCell);
@@ -117,7 +127,7 @@ public class PVService {
         document.add(Chunk.NEWLINE);
 
         // --------- CONTENU ---------
-        document.add(new Paragraph("Réunion de .........................................."));
+        document.add(new Paragraph("Réunion de " +pv.getSujet()));
         document.add(new Paragraph("Date         : " + pv.getDate()));
         document.add(new Paragraph("Heure        : " + pv.getHeure()));
         document.add(new Paragraph("Lieu         : " + pv.getLieu()));
@@ -275,7 +285,7 @@ public class PVService {
         document.createParagraph().createRun().addBreak();
 
         // 3. Infos de la réunion
-        createParagraph(document, "Réunion de ..........................................");
+        createParagraph(document, "Réunion de " +pv.getSujet());
         createParagraph(document, "Date         : " + pv.getDate());
         createParagraph(document, "Heure        : " + pv.getHeure());
         createParagraph(document, "Lieu         : " + pv.getLieu());
