@@ -81,7 +81,7 @@ public class ModuleService {
     }
 
 
-    public ModuleEntity updateModule(Long id, ModuleEntity updatedModule) {
+    public ModuleEntity updateModule(Long id , ModuleEntity updatedModule) {
         ModuleEntity existingModule = moduleRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Module non trouvé avec l'id " + id));
 
@@ -164,12 +164,12 @@ public class ModuleService {
                 // Update existing module
                 ModuleEntity existing = existingModule.get();
                 existing.setSemestre(module.getSemestre());
-                existing.setHeuresTotales(module.getHeuresTotales());
                 existing.setHeuresCours(module.getHeuresCours());
                 existing.setHeuresTD(module.getHeuresTD());
                 existing.setHeuresTP(module.getHeuresTP());
                 existing.setAvecSortie(module.isAvecSortie());
                 existing. setNbrHeurSortie(module.getNbrHeurSortie());
+                existing.setHeuresTotales(module.getHeuresTotales());
                 savedModules.add(moduleRepository.save(existing));
             } else {
                 // Create new module

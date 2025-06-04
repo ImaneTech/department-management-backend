@@ -109,18 +109,18 @@ public ResponseEntity<?> uploadPv(@PathVariable Long id, @RequestParam("file") M
 
 
 
-        @GetMapping("/{id}/pv-file")
-        public ResponseEntity<byte[]> downloadPvFile(@PathVariable Long id) {
-            ReunionEntity reunion = reunionService.getReunionById(id);
-            if (reunion == null || reunion.getPvFileData() == null) {
-                return ResponseEntity.notFound().build();
-            }
+            @GetMapping("/{id}/pv-file")
+            public ResponseEntity<byte[]> downloadPvFile(@PathVariable Long id) {
+                ReunionEntity reunion = reunionService.getReunionById(id);
+                if (reunion == null || reunion.getPvFileData() == null) {
+                    return ResponseEntity.notFound().build();
+                }
 
-            return ResponseEntity.ok()
-                    .header("Content-Disposition", "inline; filename=\"" + reunion.getPvFileName() + "\"")
-                    .header("Content-Type", reunion.getPvFileType())
-                    .body(reunion.getPvFileData());
-        }
+                return ResponseEntity.ok()
+                        .header("Content-Disposition", "inline; filename=\"" + reunion.getPvFileName() + "\"")
+                        .header("Content-Type", reunion.getPvFileType())
+                        .body(reunion.getPvFileData());
+            }
 
 
 
