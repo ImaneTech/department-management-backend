@@ -15,7 +15,6 @@ import java.util.List;
 @Entity
 @Table(name = "users")
 public class User implements UserDetails {
-
     @Getter
     @Setter
     @Id
@@ -47,13 +46,11 @@ public class User implements UserDetails {
     @JoinColumn(name = "departement_id")
     private Departement departement;
 
-
     @Setter
     @Getter
     @OneToMany(mappedBy = "user")
     @JsonIgnore
     private List<Token> tokens;
-
 
     @Setter
     @Getter
@@ -67,6 +64,7 @@ public class User implements UserDetails {
 
     @Column(name = "is_verified")
     private Boolean verified = false;
+
 
     public Boolean isVerified() {
         return verified;

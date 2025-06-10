@@ -203,8 +203,7 @@ public class AuthenticationService {
                         "Voici votre code de vérification : " + code + "\n\n" +
                         "⏳ Ce code est valable pendant 10 minutes. Veuillez ne pas le partager avec d'autres personnes.\n\n" +
                         "Si vous n'avez pas initié cette demande, vous pouvez ignorer cet e-mail en toute sécurité.\n\n" +
-                        "Cordialement,\n" +
-                        "L'équipe de gestion du département."
+                        "Cordialement,\n" 
         );
         System.out.println("Code d'envoi email exécuté");
         mailSender.send(message);
