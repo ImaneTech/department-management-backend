@@ -1,11 +1,16 @@
 
 
     package com.university.deptmgmt.department_management_backend.controller;
+    import com.university.deptmgmt.department_management_backend.dto.ReunionDto;
 
 import com.university.deptmgmt.department_management_backend.dto.EtatDTO;
+import com.university.deptmgmt.department_management_backend.dto.ReunionDto;
 import com.university.deptmgmt.department_management_backend.model.EnseignantEntity;
 import com.university.deptmgmt.department_management_backend.model.ReunionEntity;
+import com.university.deptmgmt.department_management_backend.repository.ReunionRepository;
+import com.university.deptmgmt.department_management_backend.service.EmailService;
 import com.university.deptmgmt.department_management_backend.service.ReunionService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -28,18 +33,17 @@ import org.springframework.web.multipart.MultipartFile;
         public ReunionController(ReunionService reunionService) {
             this.reunionService = reunionService;
         }
-
+/*
         @PostMapping
         public ResponseEntity<ReunionEntity> creerReunion(@RequestBody ReunionEntity reunion) {
             ReunionEntity saved = reunionService.creerReunion(reunion);
             return ResponseEntity.ok(saved);
-        }
+        }*/
 
         @GetMapping("/enseignants")
         public ResponseEntity<List<EnseignantEntity>> getAllEnseignants() {
             return ResponseEntity.ok(reunionService.getAllEnseignants());
         }
-
 
 
         @GetMapping("/{id}")
@@ -51,6 +55,7 @@ import org.springframework.web.multipart.MultipartFile;
                 return ResponseEntity.notFound().build();
             }
         }
+
         @GetMapping
         public ResponseEntity<List<ReunionEntity>> getAllReunions() {
             return ResponseEntity.ok(reunionService.getAllReunions());
@@ -81,7 +86,6 @@ import org.springframework.web.multipart.MultipartFile;
         }
 
 
-
         @GetMapping("/derniere")
         public ResponseEntity<ReunionEntity> getDerniereReunion() {
             ReunionEntity reunion = reunionService.getDerniereReunion();
@@ -92,38 +96,43 @@ import org.springframework.web.multipart.MultipartFile;
             }
         }
 
-@PostMapping("/{id}/upload-pv")
-public ResponseEntity<?> uploadPv(@PathVariable Long id, @RequestParam("file") MultipartFile file) {
-    if (file.isEmpty()) {
-        return ResponseEntity.badRequest().body("Le fichier est vide");
-    }
-
-    try {
-        ReunionEntity updated = reunionService.uploadPvFile(id, file);
-        return ResponseEntity.ok(updated); // renvoyer la réunion mise à jour
-    } catch (RuntimeException e) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
-    }
-}
-
-
-
-
-            @GetMapping("/{id}/pv-file")
-            public ResponseEntity<byte[]> downloadPvFile(@PathVariable Long id) {
-                ReunionEntity reunion = reunionService.getReunionById(id);
-                if (reunion == null || reunion.getPvFileData() == null) {
-                    return ResponseEntity.notFound().build();
-                }
-
-                return ResponseEntity.ok()
-                        .header("Content-Disposition", "inline; filename=\"" + reunion.getPvFileName() + "\"")
-                        .header("Content-Type", reunion.getPvFileType())
-                        .body(reunion.getPvFileData());
+        @PostMapping("/{id}/upload-pv")
+        public ResponseEntity<?> uploadPv(@PathVariable Long id, @RequestParam("file") MultipartFile file) {
+            if (file.isEmpty()) {
+                return ResponseEntity.badRequest().body("Le fichier est vide");
             }
 
+            try {
+                ReunionEntity updated = reunionService.uploadPvFile(id, file);
+                return ResponseEntity.ok(updated); // renvoyer la réunion mise à jour
+            } catch (RuntimeException e) {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+            }
+        }
 
+
+        @GetMapping("/{id}/pv-file")
+        public ResponseEntity<byte[]> downloadPvFile(@PathVariable Long id) {
+            ReunionEntity reunion = reunionService.getReunionById(id);
+            if (reunion == null || reunion.getPvFileData() == null) {
+                return ResponseEntity.notFound().build();
+            }
+
+            return ResponseEntity.ok()
+                    .header("Content-Disposition", "inline; filename=\"" + reunion.getPvFileName() + "\"")
+                    .header("Content-Type", reunion.getPvFileType())
+                    .body(reunion.getPvFileData());
+
+        }
+
+
+        @PostMapping
+        public ResponseEntity<ReunionEntity> creerReunion(@RequestBody ReunionDto dto) {
+            ReunionEntity saved = reunionService.creerReunionDepuisDto(dto);
+            return ResponseEntity.ok(saved);
+        }
 
     }
+
 
 
