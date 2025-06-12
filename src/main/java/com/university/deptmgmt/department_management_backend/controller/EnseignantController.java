@@ -1,14 +1,17 @@
 package com.university.deptmgmt.department_management_backend.controller;
 
 import com.university.deptmgmt.department_management_backend.model.EnseignantEntity;
+import com.university.deptmgmt.department_management_backend.model.User;
 import com.university.deptmgmt.department_management_backend.service.EnseignantService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @RestController
@@ -22,12 +25,16 @@ public class EnseignantController {
     private EnseignantService enseignantService;
 
     @PostMapping
-    public ResponseEntity<?> addEnseignent(@RequestBody EnseignantEntity enseignant) {
+    public ResponseEntity<?> addEnseignant(@RequestBody EnseignantEntity enseignant,
+                                           @AuthenticationPrincipal User currentUser) {
         try {
-            EnseignantEntity saved = enseignantService.addEnseignant(enseignant);
-            return new ResponseEntity<>(saved, HttpStatus.CREATED);
+            EnseignantEntity saved = enseignantService.addEnseignant(enseignant, currentUser);
+            return new ResponseEntity<>(
+                    Map.of("message", "Enseignant créé avec succès", "enseignant", saved),
+                    HttpStatus.CREATED
+            );
         } catch (IllegalArgumentException e) {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>(Map.of("error", e.getMessage()), HttpStatus.BAD_REQUEST);
         }
     }
 
@@ -82,6 +89,11 @@ public class EnseignantController {
                     .status(HttpStatus.BAD_REQUEST)
                     .body("Erreur lors de l'import: " + e.getMessage());
         }
+    }
+    @GetMapping("/count")
+    public ResponseEntity<Long> getTeacherCount() {
+        long count = enseignantService.getEnseignantCount();
+        return ResponseEntity.ok(count);
     }
 
 }

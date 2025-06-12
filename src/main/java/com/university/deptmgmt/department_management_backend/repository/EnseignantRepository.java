@@ -8,4 +8,5 @@ import java.util.Optional;
 public interface EnseignantRepository extends JpaRepository<EnseignantEntity,Long> {
 
     Optional<EnseignantEntity> findByEmail(String email);
+    long count();
 }

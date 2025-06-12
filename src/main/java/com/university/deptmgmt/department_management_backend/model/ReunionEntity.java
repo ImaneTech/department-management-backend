@@ -88,6 +88,9 @@ public class ReunionEntity {
 
     private List<EnseignantEntity> absents;
 
+    @ManyToOne
+    @JoinColumn(name = "departement_id")
+    private Departement departement;
 
     @Column(name = "pv_file_path")
     private String pvFilePath;

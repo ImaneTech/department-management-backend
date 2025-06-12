@@ -1,6 +1,9 @@
 package com.university.deptmgmt.department_management_backend.service;
 
 import com.university.deptmgmt.department_management_backend.model.EnseignantEntity;
+import com.university.deptmgmt.department_management_backend.model.User;
+import com.university.deptmgmt.department_management_backend.model.activity;
+import com.university.deptmgmt.department_management_backend.repository.ActivityRepository;
 import com.university.deptmgmt.department_management_backend.repository.EnseignantRepository;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
@@ -12,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -28,11 +32,25 @@ public class EnseignantService {
         this.enseignantRepository = enseignantRepository;
     }
 
-    public EnseignantEntity addEnseignant(EnseignantEntity enseignant) {
+    @Autowired
+    private ActivityRepository activityRepository;
+
+    public EnseignantEntity addEnseignant(EnseignantEntity enseignant, User currentUser) {
         if (enseignant.getNom() == null || enseignant.getEmail() == null) {
             throw new IllegalArgumentException("Nom et Email sont obligatoires.");
         }
-        return enseignantRepository.save(enseignant);
+
+        EnseignantEntity savedEnseignant = enseignantRepository.save(enseignant);
+
+        // Créer et sauvegarder l'activité
+        activity newActivity = new activity();
+        newActivity.setDescription("Nouvel enseignant ajouté : " + enseignant.getNom());
+        newActivity.setTime(LocalDateTime.now());
+        newActivity.setUser(currentUser);
+        newActivity.setDepartment(currentUser.getDepartement());
+        activityRepository.save(newActivity);
+
+        return savedEnseignant;
     }
     public Optional<EnseignantEntity> getEnseignantById(Long id) {
         return enseignantRepository.findById(id);
@@ -132,5 +150,8 @@ public class EnseignantService {
         }
 
         return savedEnseignants;
+    }
+    public long getEnseignantCount() {
+        return enseignantRepository.count();
     }
 }

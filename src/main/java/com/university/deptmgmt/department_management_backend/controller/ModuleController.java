@@ -1,6 +1,7 @@
 package com.university.deptmgmt.department_management_backend.controller;
 
 import com.university.deptmgmt.department_management_backend.model.ModuleEntity;
+import com.university.deptmgmt.department_management_backend.model.User;
 import com.university.deptmgmt.department_management_backend.repository.FiliereRepository;
 import com.university.deptmgmt.department_management_backend.repository.ModuleRepository;
 import com.university.deptmgmt.department_management_backend.service.FiliereService;
@@ -8,9 +9,11 @@ import com.university.deptmgmt.department_management_backend.service.ModuleServi
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 /*
 @RestController
 @RequestMapping("/modules")
@@ -50,13 +53,15 @@ public class ModuleController {
 
 
     @PostMapping
-    public ResponseEntity<?> addModule(@RequestBody ModuleEntity module) {
+    public ResponseEntity<?> addModule(@RequestBody ModuleEntity module, @AuthenticationPrincipal User currentUser) {
         try {
-            ModuleEntity savedModule = moduleService.addModule(module);
-            return new ResponseEntity<>(savedModule, HttpStatus.CREATED);
+            ModuleEntity savedModule = moduleService.addModule(module, currentUser);
+            return new ResponseEntity<>(
+                    Map.of("message", "Module créé avec succès", "module", savedModule),
+                    HttpStatus.CREATED
+            );
         } catch (IllegalArgumentException e) {
-            // Retourner un code d'erreur si la validation échoue
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>(Map.of("error", e.getMessage()), HttpStatus.BAD_REQUEST);
         }
     }
 

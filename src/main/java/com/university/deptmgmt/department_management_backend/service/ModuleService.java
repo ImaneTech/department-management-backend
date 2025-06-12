@@ -42,6 +42,9 @@ public class ModuleService {
 package com.university.deptmgmt.department_management_backend.service;
 
 import com.university.deptmgmt.department_management_backend.model.ModuleEntity;
+import com.university.deptmgmt.department_management_backend.model.User;
+import com.university.deptmgmt.department_management_backend.model.activity;
+import com.university.deptmgmt.department_management_backend.repository.ActivityRepository;
 import com.university.deptmgmt.department_management_backend.repository.ModuleRepository;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
@@ -53,6 +56,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -67,12 +71,25 @@ public class ModuleService {
         this.moduleRepository = moduleRepository;
     }
 
-    public ModuleEntity addModule(ModuleEntity module) {
+    @Autowired
+    private ActivityRepository activityRepository;
+
+    public ModuleEntity addModule(ModuleEntity module, User currentUser) {
         if (!module.isAvecSortie() && module.getNbrHeurSortie() != null && module.getNbrHeurSortie() > 0) {
             throw new IllegalArgumentException("Vous ne pouvez pas définir des heures de sortie si 'AvecSortie' est false.");
         }
 
-        return moduleRepository.save(module);
+        ModuleEntity savedModule = moduleRepository.save(module);
+
+        // Créer et enregistrer l'activité
+        activity newActivity = new activity();
+        newActivity.setDescription("Nouveau module ajouté : " + module.getIntitule());
+        newActivity.setTime(LocalDateTime.now());
+        newActivity.setUser(currentUser);
+        newActivity.setDepartment(currentUser.getDepartement());
+        activityRepository.save(newActivity);
+
+        return savedModule;
     }
 
     public ModuleEntity getModuleById(Long id) {

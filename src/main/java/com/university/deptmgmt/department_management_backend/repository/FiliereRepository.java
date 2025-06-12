@@ -7,5 +7,5 @@ import java.util.Optional;
 
 public interface FiliereRepository extends JpaRepository<FiliereEntity, Long> {
     Optional<FiliereEntity> findByNom(String nom);
-
+    long count();
 }

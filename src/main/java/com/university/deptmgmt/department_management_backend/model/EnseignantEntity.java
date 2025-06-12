@@ -27,7 +27,7 @@ public class EnseignantEntity {
     private  String prenom;
 
     @Column(name = "TEL")
-    private  Long telephone;
+    private String telephone;
 
     @Column(name = "EMAIL")
     private  String email;
@@ -111,11 +111,11 @@ public class EnseignantEntity {
         this.status = status;
     }
 
-    public Long getTelephone() {
+    public String getTelephone() {
         return telephone;
     }
 
-    public void setTelephone(Long telephone) {
+    public void setTelephone(String telephone) {
         this.telephone = telephone;
     }
 }

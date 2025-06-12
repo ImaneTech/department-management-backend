@@ -13,7 +13,7 @@ public class OrderDTO {
     private LocalDate date;
     private String status;
     private List<OrderItemDTO> items = new ArrayList<>();
-    private List<OrderCommentDTO> comments = new ArrayList<>();
+    private String comments; // <-- Nouveau type : String
 
     public OrderDTO() {}
 
@@ -45,10 +45,12 @@ public class OrderDTO {
         this.items = items;
     }
 
-    public List<OrderCommentDTO> getComments() {
+    public String getComment() {
         return comments;
     }
-    public void setComments(List<OrderCommentDTO> comments) {
+    public void setComment(String comments) {
         this.comments = comments;
     }
+
+
 }

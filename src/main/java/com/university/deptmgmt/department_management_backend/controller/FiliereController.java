@@ -1,11 +1,13 @@
 package com.university.deptmgmt.department_management_backend.controller;
 
 import com.university.deptmgmt.department_management_backend.model.FiliereEntity;
+import com.university.deptmgmt.department_management_backend.model.User;
 import com.university.deptmgmt.department_management_backend.repository.FiliereRepository;
 import com.university.deptmgmt.department_management_backend.service.FiliereService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,10 +28,9 @@ public class FiliereController {
 
     }
 
-    // Create
     @PostMapping
-    public ResponseEntity<?> createFiliere(@RequestBody FiliereEntity filiere) {
-        FiliereEntity saved = filiereRepository.save(filiere);
+    public ResponseEntity<?> createFiliere(@RequestBody FiliereEntity filiere, @AuthenticationPrincipal User currentUser) {
+        FiliereEntity saved = filiereService.addFiliere(filiere, currentUser);
         return ResponseEntity
                 .ok()
                 .body(Map.of("message", "Filière créée avec succès", "filiere", saved));
@@ -106,4 +107,11 @@ public class FiliereController {
                     .body("Erreur lors de l'import: " + e.getMessage());
         }
     }
+    @GetMapping("/count")
+    public ResponseEntity<Long> getFiliereCount() {
+        long count = filiereService.getFiliereCount();
+        return ResponseEntity.ok(count);
+    }
+
 }
+

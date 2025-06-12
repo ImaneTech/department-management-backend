@@ -5,9 +5,14 @@
 import com.university.deptmgmt.department_management_backend.dto.EtatDTO;
 import com.university.deptmgmt.department_management_backend.model.EnseignantEntity;
 import com.university.deptmgmt.department_management_backend.model.ReunionEntity;
+import com.university.deptmgmt.department_management_backend.model.User;
 import com.university.deptmgmt.department_management_backend.service.ReunionService;
+import com.university.deptmgmt.department_management_backend.service.UserService;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
@@ -24,14 +29,18 @@ import org.springframework.web.multipart.MultipartFile;
     public class ReunionController {
 
         private final ReunionService reunionService;
+        private final UserService userService;
 
-        public ReunionController(ReunionService reunionService) {
+        public ReunionController(ReunionService reunionService, UserService userService) {
             this.reunionService = reunionService;
+            this.userService = userService;
         }
-
         @PostMapping
-        public ResponseEntity<ReunionEntity> creerReunion(@RequestBody ReunionEntity reunion) {
-            ReunionEntity saved = reunionService.creerReunion(reunion);
+        public ResponseEntity<ReunionEntity> creerReunion(
+                @RequestBody ReunionEntity reunion,
+                @AuthenticationPrincipal User currentUser) {
+
+            ReunionEntity saved = reunionService.creerReunion(reunion, currentUser);
             return ResponseEntity.ok(saved);
         }
 
@@ -57,14 +66,21 @@ import org.springframework.web.multipart.MultipartFile;
         }
 
         @PutMapping("/{id}")
-        public ResponseEntity<ReunionEntity> updateEtat(@PathVariable Long id, @RequestBody EtatDTO etatDto) {
+        public ResponseEntity<?> updateEtat(
+                @PathVariable Long id,
+                @RequestBody EtatDTO etatDto,
+                @AuthenticationPrincipal User currentUser) {
+
             try {
-                ReunionEntity updatedReunion = reunionService.updateReunionEtat(id, etatDto.getEtat());
+                ReunionEntity updatedReunion = reunionService.updateReunionEtat(id, etatDto.getEtat(), currentUser);
                 return ResponseEntity.ok(updatedReunion);
-            } catch (RuntimeException e) {
+            } catch (IllegalStateException e) {
+                return ResponseEntity.badRequest().body(e.getMessage());
+            } catch (EntityNotFoundException e) {
                 return ResponseEntity.notFound().build();
             }
         }
+
 
 
         @GetMapping("/etat/{etat}")
@@ -122,7 +138,17 @@ public ResponseEntity<?> uploadPv(@PathVariable Long id, @RequestParam("file") M
                         .body(reunion.getPvFileData());
             }
 
+        @GetMapping("/upcoming")
+        public ResponseEntity<List<ReunionEntity>> getUpcomingMeetings() {
+            List<ReunionEntity> meetings = reunionService.findUpcomingMeetings();
+            return ResponseEntity.ok(meetings);
+        }
 
+        @GetMapping("/etat/a_venir") // L'URL finale sera /api/reunion/etat/a_venir
+        public ResponseEntity<Long> getUpcomingReunionsCount() {
+            long count = reunionService.getUpcomingReunionsCount();
+            return ResponseEntity.ok(count);
+        }
 
     }
 

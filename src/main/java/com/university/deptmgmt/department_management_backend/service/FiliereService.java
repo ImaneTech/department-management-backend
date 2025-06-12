@@ -1,16 +1,22 @@
 package com.university.deptmgmt.department_management_backend.service;
 
 import com.university.deptmgmt.department_management_backend.model.FiliereEntity;
+import com.university.deptmgmt.department_management_backend.model.User;
+import com.university.deptmgmt.department_management_backend.model.activity;
+import com.university.deptmgmt.department_management_backend.repository.ActivityRepository;
 import com.university.deptmgmt.department_management_backend.repository.FiliereRepository;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -28,14 +34,31 @@ public class FiliereService {
     @Autowired
     private FiliereRepository filiereRepository;
 
+    @Autowired
+    private ActivityRepository activityRepository;
+
+
+
     //Get All
     public List<FiliereEntity> getAllFilieres() {
         return filiereRepository.findAll();
     }
      //
-    public FiliereEntity addFiliere(FiliereEntity filiere) {
-        return filiereRepository.save(filiere);
-    }
+     // Ajout d'une filière + création de l'activité associée
+     public FiliereEntity addFiliere(FiliereEntity filiere, User currentUser) {
+         // Sauvegarder la filière
+         FiliereEntity savedFiliere = filiereRepository.save(filiere);
+
+         // Créer et sauvegarder l'activité
+         activity newActivity = new activity();
+         newActivity.setDescription("Nouvelle filière ajoutée : " + filiere.getNom());
+         newActivity.setTime(LocalDateTime.now());
+         newActivity.setUser(currentUser);
+         newActivity.setDepartment(currentUser.getDepartement());
+         activityRepository.save(newActivity);
+
+         return savedFiliere;
+     }
 
     public Optional<FiliereEntity> getFiliereById(Long id) {
         return filiereRepository.findById(id);
@@ -157,5 +180,11 @@ public class FiliereService {
 
         return savedFilieres;
     }
+    public long getFiliereCount() {
+        return filiereRepository.count();
+    }
+
+
+
 
 }

@@ -11,9 +11,7 @@ public class Order {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-
     private Long id;
-
 
     private LocalDate date;
 
@@ -23,19 +21,20 @@ public class Order {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItem> items = new ArrayList<>();
 
+    // Commentaire en String maintenant
+    private String comments;
 
     public Order() {}
 
-    public Order(LocalDate date, String status) {
+    public Order(LocalDate date, String status, String comments) {
         this.date = date;
         this.status = status;
+        this.comments = comments;
     }
 
     // Getters and setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
-
-
 
     public LocalDate getDate() { return date; }
     public void setDate(LocalDate date) { this.date = date; }
@@ -51,8 +50,6 @@ public class Order {
         }
     }
 
-
-    // Helper methods to maintain bidirectional relationship
     public void addItem(OrderItem item) {
         items.add(item);
         item.setOrder(this);
@@ -62,25 +59,13 @@ public class Order {
         items.remove(item);
         item.setOrder(null);
     }
-    @ElementCollection
-    @CollectionTable(name = "order_comments", joinColumns = @JoinColumn(name = "order_id"))
-    private List<OrderComment> comments = new ArrayList<>();
 
-    public List<OrderComment> getComments() { return comments; }
-
-    public void setComments(List<OrderComment> comments) {
-        this.comments.clear();
-        if (comments != null) {
-            this.comments.addAll(comments);
-        }
+    // Nouveau getter/setter pour commentaire
+    public String getComments() {
+        return comments;
     }
 
-    public void addComment(OrderComment comment) {
-        comments.add(comment);
+    public void setComments(String comments) {
+        this.comments = comments;
     }
-
-    public void removeComment(OrderComment comment) {
-        comments.remove(comment);
-    }
-
 }
