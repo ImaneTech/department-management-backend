@@ -138,6 +138,12 @@ public class ReunionController {
         return ResponseEntity.ok(count);
     }
 
+    @GetMapping("/upcoming")
+    public ResponseEntity<List<ReunionEntity>> getUpcomingMeetings() {
+        List<ReunionEntity> meetings = reunionService.findUpcomingMeetings();
+        return ResponseEntity.ok(meetings);
+    }
+
 }
 
 

@@ -13,6 +13,7 @@ import jakarta.transaction.Transactional;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -239,11 +240,12 @@ public class ReunionService {
         reunion.setEnvoyerEmail(dto.isEnvoyerEmail());
         reunion.setEtat(etat.avenir);
 
-        // Solution corrigée :
-        List<EnseignantEntity> enseignants = dto.getEnseignants().stream()
+        List<EnseignantEntity> enseignants = Optional.ofNullable(dto.getEnseignants())
+                .orElse(Collections.emptyList())  // si null, on remplace par une liste vide
+                .stream()
                 .map(e -> enseignentRepository.findById(e.getIdEnseignent()))
-                .filter(java.util.Optional::isPresent) // Spécification explicite
-                .map(java.util.Optional::get)         // Spécification explicite
+                .filter(Optional::isPresent)
+                .map(Optional::get)
                 .collect(Collectors.toList());
 
         reunion.setEnseignants(enseignants);
@@ -280,6 +282,7 @@ public class ReunionService {
 
         return saved;
     }
+
     public List<ReunionEntity> getAllUpcomingReunions() {
         return reunionRepository.findByEtatOrderByDateAscHeureAsc(etat.avenir);
     }
@@ -287,8 +290,15 @@ public class ReunionService {
     public long getUpcomingReunionsCount() {
 
         return reunionRepository.countByEtat(etat.avenir);
+
     }
 
+    public List<ReunionEntity> findUpcomingMeetings() {
+        LocalDate today = LocalDate.now();
+        // Trouver les 4 prochaines réunions à partir d'aujourd'hui, triées par date et heure
+        return reunionRepository.findTop4ByDateGreaterThanEqualOrderByDateAscHeureAsc(today);
+
+    }
 }
 
 
