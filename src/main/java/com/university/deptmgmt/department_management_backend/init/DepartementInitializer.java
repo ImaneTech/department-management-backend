@@ -19,15 +19,15 @@ public class DepartementInitializer implements CommandLineRunner {
         if (departementRepository.count() == 0) {
 
             List<Departement> departements = List.of(
-                    new Departement(1L, "Physique"),
-                    new Departement(2L, "informatique"),
-                    new Departement(3L, "Mathématiques"),
-                    new Departement(4L, "Langue et Communication"),
-                    new Departement(5L, "Mécanique"),
-                    new Departement(6L, "Sciences de la Vie"),
-                    new Departement(7L, "Chimie et Environnement"),
-                    new Departement(8L, "Électrique"),
-                    new Departement(9L, "Science de la Terre")
+                    new Departement("Physique"),
+                    new Departement("Informatique"),
+                    new Departement("Mathématiques"),
+                    new Departement("Langue et Communication"),
+                    new Departement("Mécanique"),
+                    new Departement("Sciences de la Vie"),
+                    new Departement("Chimie et Environnement"),
+                    new Departement("Électrique"),
+                    new Departement("Science de la Terre")
             );
 
             departementRepository.saveAll(departements);
@@ -35,3 +35,4 @@ public class DepartementInitializer implements CommandLineRunner {
         }
     }
 }
+
