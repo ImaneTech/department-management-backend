@@ -47,28 +47,45 @@ public class SecurityConfig {
         return http
                 .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
- .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login/**", "/register/**", "/refresh_token/**", "/verify-code/**", "/forgot-password/**" , "/reset-password/**", "/departements/**").permitAll()
+                .headers(headers -> headers
+                        .httpStrictTransportSecurity(hsts -> hsts
+                                .includeSubDomains(true)
+                                .preload(true)
+                                .maxAgeInSeconds(63072000)
+                        )
+                        .contentSecurityPolicy(csp -> csp
+                                .policyDirectives("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'")
+                        )
+                        .frameOptions(frame -> frame.sameOrigin())
+                )
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(
+                                "/login/**",
+                                "/register/**",
+                                "/refresh-token/**",
+                                "/verify-code/**",
+                                "/forgot-password/**",
+                                "/reset-password/**",
+                                "/departements/**"
+                        ).permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .anyRequest().authenticated()
                 )
-
                 .userDetailsService(userDetailsServiceImp)
-
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
-
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-
                 .exceptionHandling(ex -> ex
                         .accessDeniedHandler((request, response, accessDeniedException) -> {
                             response.setStatus(HttpStatus.FORBIDDEN.value());
-                            response.getWriter().write("Access Denied");
+                            response.getWriter().write("Access Denied: " + accessDeniedException.getMessage());
                         })
-                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                            response.getWriter().write("Unauthorized: " + authException.getMessage());
+                        })
                 )
-
                 .logout(logout -> logout
                         .logoutUrl("/logout")
                         .addLogoutHandler(logoutHandler)
@@ -77,7 +94,6 @@ public class SecurityConfig {
                             response.setStatus(HttpStatus.OK.value());
                         })
                 )
-
                 .build();
     }
     @Bean

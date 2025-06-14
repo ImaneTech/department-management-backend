@@ -294,27 +294,28 @@ public class ExcelExportServiceImpl implements ExcelExportService {
 
                 // Cours
                 Cell coursCell = row.createCell(colIndex++);
-                coursCell.setCellValue(safe(dto != null ? dto.getHeuresCours() : 0));
+                coursCell.setCellValue(dto != null ? safe(dto.getHeuresCours()) : 0);
                 coursCell.setCellStyle(parcoursStyles.get(parcoursIndex));
 
                 // TD
                 Cell tdCell = row.createCell(colIndex++);
-                tdCell.setCellValue(safe(dto != null ? dto.getHeuresTd() : 0));
+                tdCell.setCellValue(dto != null ? safe(dto.getHeuresTd()) : 0);
                 tdCell.setCellStyle(parcoursStyles.get(parcoursIndex));
 
                 // TP
                 Cell tpCell = row.createCell(colIndex++);
-                tpCell.setCellValue(safe(dto != null ? dto.getHeuresTp() : 0));
+                tpCell.setCellValue(dto != null ? safe(dto.getHeuresTp()) : 0);
                 tpCell.setCellStyle(parcoursStyles.get(parcoursIndex));
 
                 // Sortie
                 Cell sortieCell = row.createCell(colIndex++);
-                sortieCell.setCellValue(safe(dto != null ? dto.getHeuresSortie() : 0));
+                sortieCell.setCellValue(dto != null ? safe(dto.getHeuresSortie()) : 0);
                 sortieCell.setCellStyle(parcoursStyles.get(parcoursIndex));
 
                 // Total (en jaune)
                 Cell totalCell = row.createCell(colIndex++);
-                totalCell.setCellValue(safe(dto != null ? dto.getSousTotal() : 0));
+                totalCell.setCellValue(dto != null ? safe(dto.getSousTotal()) : 0);
+                totalCell.setCellValue(dto != null ? safe(dto.getSousTotal()) : 0);
                 totalCell.setCellStyle(totalStyle);
 
                 parcoursIndex++;
