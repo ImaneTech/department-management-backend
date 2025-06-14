@@ -29,8 +29,9 @@
 		<url/>
 	</scm>
 	<properties>
-		<java.version>21</java.version>
+		<maven.compiler.release>21</maven.compiler.release>
 	</properties>
+
 	<dependencies>
 		<!-- jjwt dependencies - version 0.11.5 -->
 		<dependency>
