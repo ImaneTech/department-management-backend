@@ -66,8 +66,9 @@ public class SecurityConfig {
                                 "/verify-code/**",
                                 "/forgot-password/**",
                                 "/reset-password/**",
-                                "/departements/**"
-                        ).permitAll()
+                                "/departements/**",
+                                "/manifest.json"
+                                ).permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .anyRequest().authenticated()
                 )
