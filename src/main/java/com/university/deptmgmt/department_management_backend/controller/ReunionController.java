@@ -34,7 +34,7 @@ public class ReunionController {
         this.reunionService = reunionService;
     }
 /*
-        @PostMapping
+        @PostMapping("/extern")
         public ResponseEntity<ReunionEntity> creerReunion(@RequestBody ReunionEntity reunion) {
             ReunionEntity saved = reunionService.creerReunion(reunion);
             return ResponseEntity.ok(saved);
@@ -143,6 +143,7 @@ public class ReunionController {
         List<ReunionEntity> meetings = reunionService.findUpcomingMeetings();
         return ResponseEntity.ok(meetings);
     }
+
 
 }
 

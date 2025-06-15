@@ -262,8 +262,8 @@ public class ReunionService {
         if (dto.isEnvoyerEmail() && !enseignants.isEmpty()) {
 
             String message = String.format(
-                    "Bonjour,\n\nJ’ai le plaisir de vous inviter à participer à une réunion organisée par le département %s.\n\n" +
-                            "Voici les détails de la réunion ::\n\nSujet: %s\nDate: %s\nHeure: %s\nLieu: %s\nDescription: %s\n\nCordialement.",
+                    "Bonjour,\n\nJ’ai le plaisir de vous inviter à participer à une réunion organisée par le département de science de la terre  à  la Faculté des Sciences et Techniques  de beni mellal%s.\n\n" +
+                            "Voici les détails de la réunion ::\n\nSujet: %s\nDate: %s\nHeure: %s\nLieu: %s\nDescription: %s\n\nCordialement.\n\n",
                     nomDepartement,
                     dto.getSujet(),
                     dto.getDate(),
@@ -286,19 +286,27 @@ public class ReunionService {
     public List<ReunionEntity> getAllUpcomingReunions() {
         return reunionRepository.findByEtatOrderByDateAscHeureAsc(etat.avenir);
     }
-
-    public long getUpcomingReunionsCount() {
-
-        return reunionRepository.countByEtat(etat.avenir);
-
-    }
-
     public List<ReunionEntity> findUpcomingMeetings() {
         LocalDate today = LocalDate.now();
         // Trouver les 4 prochaines réunions à partir d'aujourd'hui, triées par date et heure
         return reunionRepository.findTop4ByDateGreaterThanEqualOrderByDateAscHeureAsc(today);
 
     }
+
+
+
+    public long getUpcomingReunionsCount() {
+
+        return reunionRepository.countByEtat(etat.avenir);
+
+    }
+/*
+    public List<ReunionEntity> findUpcomingMeetings() {
+        LocalDate today = LocalDate.now();
+        // Trouver les 4 prochaines réunions à partir d'aujourd'hui, triées par date et heure
+        return reunionRepository.findTop4ByDateGreaterThanEqualOrderByDateAscHeureAsc(today);
+
+    }*/
 }
 
 
