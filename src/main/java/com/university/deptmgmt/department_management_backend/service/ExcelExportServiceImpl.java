@@ -104,8 +104,10 @@ public class ExcelExportServiceImpl implements ExcelExportService {
 
         // === Préparer la structure dynamique pour calculer la largeur totale ===
         Set<String> cles = data.stream()
+                .filter(d -> d.getHeuresCours() != null || d.getHeuresTd() != null ||
+                        d.getHeuresTp() != null || d.getHeuresSortie() != null)
                 .map(BilanResultDto::getCle)
-                .collect(Collectors.toCollection(LinkedHashSet::new)); // garder l'ordre
+                .collect(Collectors.toCollection(LinkedHashSet::new));
 
         Set<String> enseignants = data.stream()
                 .map(BilanResultDto::getEnseignantNom)
@@ -277,45 +279,64 @@ public class ExcelExportServiceImpl implements ExcelExportService {
         // === 5. Remplissage des données ===
         for (String enseignant : enseignants) {
             Row row = sheet.createRow(rowIndex++);
-            row.setHeightInPoints(sheet.getDefaultRowHeightInPoints() * 2); // doubler la hauteur
-            Cell enseignantNameCell = row.createCell(leftMargin); // Utiliser leftMargin au lieu de 0
+            row.setHeightInPoints(sheet.getDefaultRowHeightInPoints() * 2);
+            Cell enseignantNameCell = row.createCell(leftMargin);
             enseignantNameCell.setCellValue(enseignant);
             enseignantNameCell.setCellStyle(borderStyle);
 
+            // Filtrer les données pour cet enseignant
             Map<String, BilanResultDto> byCle = data.stream()
                     .filter(d -> d.getEnseignantNom().equals(enseignant))
                     .collect(Collectors.toMap(BilanResultDto::getCle, Function.identity()));
 
-            colIndex = leftMargin + 1; // Commencer après la marge gauche
+            colIndex = leftMargin + 1;
             parcoursIndex = 0;
-            List<String> clesList = new ArrayList<>(cles);
-            for (String cle : clesList) {
+
+            // Ne parcourir que les clés qui ont des données pour cet enseignant
+            Set<String> clesAvecDonnees = byCle.keySet();
+
+            for (String cle : cles) {
                 BilanResultDto dto = byCle.get(cle);
+
+                // Si pas de données pour cette clé, passer à la suivante
+                if (dto == null) {
+                    // Créer quand même les cellules vides avec le style approprié
+                    for (int i = 0; i < 5; i++) { // 5 colonnes par clé
+                        Cell emptyCell = row.createCell(colIndex++);
+                        emptyCell.setCellValue(0);
+                        if (i == 4) { // La dernière colonne est le Total
+                            emptyCell.setCellStyle(totalStyle);
+                        } else {
+                            emptyCell.setCellStyle(parcoursStyles.get(parcoursIndex));
+                        }
+                    }
+                    parcoursIndex++;
+                    continue;
+                }
 
                 // Cours
                 Cell coursCell = row.createCell(colIndex++);
-                coursCell.setCellValue(dto != null ? safe(dto.getHeuresCours()) : 0);
+                coursCell.setCellValue(safe(dto.getHeuresCours()));
                 coursCell.setCellStyle(parcoursStyles.get(parcoursIndex));
 
                 // TD
                 Cell tdCell = row.createCell(colIndex++);
-                tdCell.setCellValue(dto != null ? safe(dto.getHeuresTd()) : 0);
+                tdCell.setCellValue(safe(dto.getHeuresTd()));
                 tdCell.setCellStyle(parcoursStyles.get(parcoursIndex));
 
                 // TP
                 Cell tpCell = row.createCell(colIndex++);
-                tpCell.setCellValue(dto != null ? safe(dto.getHeuresTp()) : 0);
+                tpCell.setCellValue(safe(dto.getHeuresTp()));
                 tpCell.setCellStyle(parcoursStyles.get(parcoursIndex));
 
                 // Sortie
                 Cell sortieCell = row.createCell(colIndex++);
-                sortieCell.setCellValue(dto != null ? safe(dto.getHeuresSortie()) : 0);
+                sortieCell.setCellValue(safe(dto.getHeuresSortie()));
                 sortieCell.setCellStyle(parcoursStyles.get(parcoursIndex));
 
                 // Total (en jaune)
                 Cell totalCell = row.createCell(colIndex++);
-                totalCell.setCellValue(dto != null ? safe(dto.getSousTotal()) : 0);
-                totalCell.setCellValue(dto != null ? safe(dto.getSousTotal()) : 0);
+                totalCell.setCellValue(safe(dto.getSousTotal()));
                 totalCell.setCellStyle(totalStyle);
 
                 parcoursIndex++;
