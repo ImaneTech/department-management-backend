@@ -1,16 +1,19 @@
 package com.university.deptmgmt.department_management_backend.service;
 
 import com.university.deptmgmt.department_management_backend.dto.CreateUserRequest;
+import com.university.deptmgmt.department_management_backend.dto.UserDto;
 import com.university.deptmgmt.department_management_backend.dto.UserResponse;
 import com.university.deptmgmt.department_management_backend.model.Departement;
 import com.university.deptmgmt.department_management_backend.model.User;
 import com.university.deptmgmt.department_management_backend.repository.DepartementRepository;
 import com.university.deptmgmt.department_management_backend.repository.UserRepository;
+import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 
 import java.util.List;
 import java.util.Optional;
@@ -103,5 +106,34 @@ public class UserService {
                 user.getDepartement().getId()
         );
     }
+
+    public UserDto convertUserToUserDto(User user) {
+        if (user == null) return null;
+
+        String fullName = ((user.getFirstName() != null) ? user.getFirstName() : "") + " " +
+                ((user.getLastName() != null) ? user.getLastName() : "");
+
+        String departementName = (user.getDepartement() != null) ? user.getDepartement().getName() : "";
+
+        UserDto userDto = new UserDto();
+        userDto.setFullName(fullName.trim());
+        userDto.setEmail(user.getEmail());
+        userDto.setDepartement(departementName);
+
+        return userDto;
+    }
+
+
+    @Transactional
+    public User getUserWithDepartementByEmail(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé"));
+
+        // ⚠️ Ceci force le chargement du proxy
+        Hibernate.initialize(user.getDepartement());
+
+        return user;
+    }
+
 }
 

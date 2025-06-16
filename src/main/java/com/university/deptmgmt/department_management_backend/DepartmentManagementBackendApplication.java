@@ -9,8 +9,6 @@ public class DepartmentManagementBackendApplication {
 	public static void main(String[] args)
 	{
 		Dotenv dotenv = Dotenv.load();
-
-
 		SpringApplication.run(DepartmentManagementBackendApplication.class, args);
 		System.out.println("Hello imane!");
 
