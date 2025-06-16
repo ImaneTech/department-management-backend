@@ -113,12 +113,12 @@ public class UserService {
         String fullName = ((user.getFirstName() != null) ? user.getFirstName() : "") + " " +
                 ((user.getLastName() != null) ? user.getLastName() : "");
 
-        String departementName = (user.getDepartement() != null) ? user.getDepartement().getName() : "";
+        Long departementId = (user.getDepartement() != null) ? user.getDepartement().getId() : null;
 
         UserDto userDto = new UserDto();
         userDto.setFullName(fullName.trim());
         userDto.setEmail(user.getEmail());
-        userDto.setDepartement(departementName);
+        userDto.setDepartement(departementId); // <- ici maintenant c’est Long, pas String
 
         return userDto;
     }

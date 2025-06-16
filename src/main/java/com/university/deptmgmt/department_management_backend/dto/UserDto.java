@@ -3,12 +3,12 @@ package com.university.deptmgmt.department_management_backend.dto;
 public class UserDto {
     private String fullName;
     private String email;
-    private String departement;
+    private Long departement;
 
     public UserDto() {
     }
 
-    public UserDto(String fullName, String email, String departement) {
+    public UserDto(String fullName, String email, Long departement) {
         this.fullName = fullName;
         this.email = email;
         this.departement = departement;
@@ -28,12 +28,11 @@ public class UserDto {
         this.email = email;
     }
 
-    public String getDepartement() {
+    public Long getDepartement() {
         return departement;
     }
-    public void setDepartement(String departement) {
+    public void setDepartement(Long departement) {
         this.departement = departement;
     }
-
-
 }
+
