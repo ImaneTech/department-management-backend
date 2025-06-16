@@ -52,19 +52,32 @@ public class AuthenticationService {
         this.departementRepository = departementRepository;
     }
     public AuthenticationResponse register(User request) {
+        System.out.println("---- Début de la méthode register() ----");
+        System.out.println("Requête reçue :");
+        System.out.println("Nom : " + request.getLastName());
+        System.out.println("Prénom : " + request.getFirstName());
+        System.out.println("Email : " + request.getEmail());
+        System.out.println("Mot de passe : " + request.getPassword());
+
+        if (request.getDepartement() == null) {
+            System.out.println("Departement est null !");
+        } else {
+            System.out.println("Departement reçu : " + request.getDepartement());
+            System.out.println("ID du departement : " + request.getDepartement().getId());
+        }
 
         if (repository.findByEmail(request.getEmail()).isPresent()) {
             return new AuthenticationResponse(null, null, "User already exists");
         }
 
-        // ✅ Safely retrieve department ID from the request
         if (request.getDepartement() == null || request.getDepartement().getId() == null) {
             return new AuthenticationResponse(null, null, "Department is required");
         }
 
-        // ✅ Fetch managed department entity
         Departement dept = departementRepository.findById(request.getDepartement().getId())
                 .orElseThrow(() -> new RuntimeException("Invalid department ID"));
+
+        System.out.println("Département trouvé en base : " + dept.getName());
 
         // Create and populate user
         User user = new User();
