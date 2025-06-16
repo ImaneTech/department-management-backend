@@ -115,4 +115,5 @@ public class User implements UserDetails {
     public void setDepartement(Departement departement) {
         this.departement = departement;
     }
+
 }
