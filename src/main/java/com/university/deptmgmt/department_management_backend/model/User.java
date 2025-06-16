@@ -32,8 +32,8 @@ public class User implements UserDetails {
     @Column(name = "last_name")
     private String lastName;
 
-    @Getter
     @Setter
+    @Getter
     @Column(name = "email")
     private String email;
 
@@ -42,9 +42,10 @@ public class User implements UserDetails {
     @Column(name = "password")
     private String password;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "departement_id")
     private Departement departement;
+
 
     @Setter
     @Getter
@@ -62,16 +63,15 @@ public class User implements UserDetails {
     @Column(name = "code_expiration")
     private LocalDateTime codeExpiration;
 
+    @Setter
     @Column(name = "is_verified")
     private Boolean verified = false;
 
 
+
+
     public Boolean isVerified() {
         return verified;
-    }
-
-    public void setVerified(Boolean verified) {
-        this.verified = verified;
     }
 
     @Override
@@ -108,15 +108,12 @@ public class User implements UserDetails {
         return departement;
     }
 
-    public void setDepartement(Departement departement) {
-        this.departement = departement;
-    }
-
     public String getEmail() {
         return email;
     }
 
-    public void setEmail(String email) {
-        this.email = email;
+    public void setDepartement(Departement departement) {
+        this.departement = departement;
     }
+
 }

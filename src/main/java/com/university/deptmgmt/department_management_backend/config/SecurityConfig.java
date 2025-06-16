@@ -60,6 +60,14 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
+                                "/",                // important pour React
+                                "/index.html",
+                                "/favicon.ico",
+                                "/manifest.json",
+                                "/logo192.png",
+                                "/logo512.png",
+                                "/static/**",
+                                "/assets/**",
                                 "/login/**",
                                 "/register/**",
                                 "/refresh-token/**",
@@ -96,10 +104,11 @@ public class SecurityConfig {
                 )
                 .build();
     }
+
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:3000"));
+        configuration.setAllowedOrigins(List.of("https://departement-management.vercel.app"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT","PATCH" ,"DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
         configuration.setExposedHeaders(List.of("Authorization"));

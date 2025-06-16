@@ -82,10 +82,6 @@ public class ReunionEntity {
             inverseJoinColumns = @JoinColumn(name = "enseignant_id")
     )
 
-
-
-
-
     private List<EnseignantEntity> absents;
 
     @ManyToOne
@@ -105,6 +101,12 @@ public class ReunionEntity {
     @Column(name = "pv_file_type")
     private String pvFileType;
 
+    // getter et setter
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
 
-
+    public Long getIdReunion() {
+        return id;
+    }
 }
