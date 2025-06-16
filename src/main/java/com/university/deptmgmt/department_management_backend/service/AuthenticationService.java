@@ -5,6 +5,7 @@ import com.university.deptmgmt.department_management_backend.model.Authenticatio
 import com.university.deptmgmt.department_management_backend.model.Departement;
 import com.university.deptmgmt.department_management_backend.model.Token;
 import com.university.deptmgmt.department_management_backend.model.User;
+import com.university.deptmgmt.department_management_backend.dto.CreateUserRequest;
 import com.university.deptmgmt.department_management_backend.repository.DepartementRepository;
 import com.university.deptmgmt.department_management_backend.repository.TokenRepository;
 import com.university.deptmgmt.department_management_backend.repository.UserRepository;
@@ -51,48 +52,43 @@ public class AuthenticationService {
         this.mailSender = mailSender;
         this.departementRepository = departementRepository;
     }
-    public AuthenticationResponse register(User request) {
-        System.out.println("---- Début de la méthode register() ----");
+    public AuthenticationResponse register(CreateUserRequest request) {
         System.out.println("Requête reçue :");
-        System.out.println("Nom : " + request.getLastName());
-        System.out.println("Prénom : " + request.getFirstName());
+        System.out.println("Nom : " + request.getFirstName());
+        System.out.println("Prénom : " + request.getLastName());
         System.out.println("Email : " + request.getEmail());
         System.out.println("Mot de passe : " + request.getPassword());
+        System.out.println("ID du département reçu : " + request.getDepartementId());
 
-        if (request.getDepartement() == null) {
-            System.out.println("Departement est null !");
-        } else {
-            System.out.println("Departement reçu : " + request.getDepartement());
-            System.out.println("ID du departement : " + request.getDepartement().getId());
+        // 1. Vérifie si le département est fourni
+        if (request.getDepartementId() == null) {
+            return new AuthenticationResponse(null, null, "Department is required");
         }
 
+        // 2. Cherche le département dans la base
+        Departement dept = departementRepository.findById(request.getDepartementId())
+                .orElseThrow(() -> new RuntimeException("Invalid department ID"));
+
+        // 3. Vérifie si l'utilisateur existe déjà
         if (repository.findByEmail(request.getEmail()).isPresent()) {
             return new AuthenticationResponse(null, null, "User already exists");
         }
 
-        if (request.getDepartement() == null || request.getDepartement().getId() == null) {
-            return new AuthenticationResponse(null, null, "Department is required");
-        }
-
-        Departement dept = departementRepository.findById(request.getDepartement().getId())
-                .orElseThrow(() -> new RuntimeException("Invalid department ID"));
-
-        System.out.println("Département trouvé en base : " + dept.getName());
-
-        // Create and populate user
+        // 4. Crée l'utilisateur
         User user = new User();
         user.setFirstName(request.getFirstName());
         user.setLastName(request.getLastName());
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setDepartement(dept); // ✅ Set managed department
+        user.setDepartement(dept);
 
-        // Verification code
+        // 5. Génère un code de vérification
         String verificationCode = generateVerificationCode();
         user.setVerificationCode(verificationCode);
         user.setCodeExpiration(LocalDateTime.now().plusMinutes(15));
         user.setVerified(false);
 
+        // 6. Sauvegarde et envoie le mail
         repository.save(user);
         sendVerificationCodeEmail(user.getEmail(), verificationCode);
 

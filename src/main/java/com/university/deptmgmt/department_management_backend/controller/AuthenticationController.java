@@ -1,5 +1,6 @@
 package com.university.deptmgmt.department_management_backend.controller;
 
+import com.university.deptmgmt.department_management_backend.dto.CreateUserRequest;
 import com.university.deptmgmt.department_management_backend.dto.ForgotPasswordRequest;
 import com.university.deptmgmt.department_management_backend.dto.ResetPasswordRequest;
 import com.university.deptmgmt.department_management_backend.dto.UserResponse;
@@ -47,7 +48,7 @@ public class AuthenticationController {
 
 
     @PostMapping("/register")
-    public ResponseEntity<AuthenticationResponse> register(@RequestBody User request) {
+    public ResponseEntity<AuthenticationResponse> register(@RequestBody CreateUserRequest request) {
         return ResponseEntity.ok(authService.register(request));
     }
 
