@@ -53,6 +53,17 @@ public class ModuleEntity {
 
     private boolean avecSortie;
 
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "filiere_id", nullable = false)
+    private FiliereEntity filiere;
+
+    public FiliereEntity getFiliere() {
+        return filiere;
+    }
+
+    public void setFiliere(FiliereEntity filiere) {
+        this.filiere = filiere;
+    }
 
 
     public boolean isAvecSortie() {

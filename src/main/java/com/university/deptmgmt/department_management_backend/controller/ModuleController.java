@@ -1,5 +1,6 @@
 package com.university.deptmgmt.department_management_backend.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.university.deptmgmt.department_management_backend.model.ModuleEntity;
 import com.university.deptmgmt.department_management_backend.model.User;
 import com.university.deptmgmt.department_management_backend.repository.FiliereRepository;
@@ -51,7 +52,7 @@ public class ModuleController {
 
     }
 
-
+/*
     @PostMapping
     public ResponseEntity<?> addModule(@RequestBody ModuleEntity module, @AuthenticationPrincipal User currentUser) {
         try {
@@ -63,7 +64,26 @@ public class ModuleController {
         } catch (IllegalArgumentException e) {
             return new ResponseEntity<>(Map.of("error", e.getMessage()), HttpStatus.BAD_REQUEST);
         }
+    }*/
+
+    @PostMapping
+    public ResponseEntity<?> addModule(@RequestBody Map<String, Object> payload, @AuthenticationPrincipal User currentUser) {
+        try {
+            // Convertir les données
+            ObjectMapper mapper = new ObjectMapper();
+            ModuleEntity module = mapper.convertValue(payload.get("module"), ModuleEntity.class);
+            Long filiereId = Long.valueOf(payload.get("filiereId").toString());
+
+            ModuleEntity savedModule = moduleService.addModule(module, filiereId, currentUser);
+
+            return new ResponseEntity<>(Map.of("message", "Module créé avec succès", "module", savedModule), HttpStatus.CREATED);
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity<>(Map.of("error", e.getMessage()), HttpStatus.BAD_REQUEST);
+        } catch (Exception e) {
+            return new ResponseEntity<>(Map.of("error", "Erreur serveur"), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
+
 
     @GetMapping("/{id}")
     public ResponseEntity<?> getModuleById(@PathVariable("id") Long idModule){
