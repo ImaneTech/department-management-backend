@@ -60,6 +60,14 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
+                                "/",                // important pour React
+                                "/index.html",
+                                "/favicon.ico",
+                                "/manifest.json",
+                                "/logo192.png",
+                                "/logo512.png",
+                                "/static/**",
+                                "/assets/**",
                                 "/login/**",
                                 "/register/**",
                                 "/refresh-token/**",
@@ -96,6 +104,7 @@ public class SecurityConfig {
                 )
                 .build();
     }
+
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
