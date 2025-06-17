@@ -4,10 +4,13 @@ import com.university.deptmgmt.department_management_backend.model.CategorieReun
 import com.university.deptmgmt.department_management_backend.model.EnseignantEntity;
 import com.university.deptmgmt.department_management_backend.model.ReunionEntity;
 import com.university.deptmgmt.department_management_backend.model.Departement;
+import com.university.deptmgmt.department_management_backend.model.User;
 import com.university.deptmgmt.department_management_backend.model.etat;
 import com.university.deptmgmt.department_management_backend.repository.EnseignantRepository;
 import com.university.deptmgmt.department_management_backend.repository.ReunionRepository;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import jakarta.transaction.Transactional;
 import java.io.IOException;
@@ -35,7 +38,18 @@ public class ReunionService {
         this.emailService = emailService;
     }
 
+    private User getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.getPrincipal() instanceof User) {
+            return (User) authentication.getPrincipal();
+        }
+        throw new IllegalStateException("Utilisateur non authentifié");
+    }
+
     public ReunionEntity creerReunion(ReunionEntity reunion) {
+        User currentUser = getCurrentUser();
+        reunion.setUser(currentUser);
+        
         if (reunion.getEnseignants() != null && !reunion.getEnseignants().isEmpty()) {
             List<Long> ids = reunion.getEnseignants().stream()
                     .map(EnseignantEntity::getIdEnseignent)
@@ -68,20 +82,35 @@ public class ReunionService {
 
 
     public List<ReunionEntity> getAllReunions() {
-        return reunionRepository.findAll();
+        User currentUser = getCurrentUser();
+        return reunionRepository.findByUser(currentUser);
     }
 
     public ReunionEntity getReunionById(Long id) {
-        return reunionRepository.findById(id).orElse(null);
+        User currentUser = getCurrentUser();
+        return reunionRepository.findById(id)
+                .filter(reunion -> reunion.getUser().equals(currentUser))
+                .orElse(null);
     }
 
 
     public List<ReunionEntity> getReunionsByStatus(etat etat) {
-        return reunionRepository.findByEtat(etat);
+        User currentUser = getCurrentUser();
+        return reunionRepository.findByUserAndEtatOrderByDateAscHeureAsc(currentUser, etat);
     }
 
     public ReunionEntity getDerniereReunion() {
-        return reunionRepository.findTopByOrderByDateDescHeureDesc();
+        User currentUser = getCurrentUser();
+        return reunionRepository.findByUser(currentUser)
+                .stream()
+                .max((r1, r2) -> {
+                    int dateCompare = r2.getDate().compareTo(r1.getDate());
+                    if (dateCompare == 0) {
+                        return r2.getHeure().compareTo(r1.getHeure());
+                    }
+                    return dateCompare;
+                })
+                .orElse(null);
     }
 
   /*  // Ajoutez cette méthode
@@ -95,7 +124,9 @@ public class ReunionService {
 
     @Transactional
     public ReunionEntity updateReunionEtat(Long id, etat nouvelEtat) {
+        User currentUser = getCurrentUser();
         ReunionEntity reunion = reunionRepository.findById(id)
+                .filter(r -> r.getUser().equals(currentUser))
                 .orElseThrow(() -> new EntityNotFoundException("Réunion introuvable"));
 
         if (reunion.getEtat() == nouvelEtat) {
@@ -135,7 +166,9 @@ public class ReunionService {
 
     @Transactional
     public ReunionEntity uploadPvFile(Long reunionId, MultipartFile file) {
+        User currentUser = getCurrentUser();
         ReunionEntity reunion = reunionRepository.findById(reunionId)
+                .filter(r -> r.getUser().equals(currentUser))
                 .orElseThrow(() -> new RuntimeException("Réunion non trouvée"));
 
         try {
@@ -230,7 +263,9 @@ public class ReunionService {
 
     @Transactional
     public ReunionEntity creerReunionDepuisDto(ReunionDto dto) {
+        User currentUser = getCurrentUser();
         ReunionEntity reunion = new ReunionEntity();
+        reunion.setUser(currentUser);
         reunion.setSujet(dto.getSujet());
         reunion.setDate(LocalDate.parse(dto.getDate()));
         reunion.setHeure(LocalTime.parse(dto.getHeure()));
@@ -262,7 +297,7 @@ public class ReunionService {
         if (dto.isEnvoyerEmail() && !enseignants.isEmpty()) {
 
             String message = String.format(
-                    "Bonjour,\n\nJ’ai le plaisir de vous inviter à participer à une réunion organisée par le département %s.\n\n" +
+                    "Bonjour,\n\nJ'ai le plaisir de vous inviter à participer à une réunion organisée par le département %s.\n\n" +
                             "Voici les détails de la réunion ::\n\nSujet: %s\nDate: %s\nHeure: %s\nLieu: %s\nDescription: %s\n\nCordialement.",
                     nomDepartement,
                     dto.getSujet(),
@@ -284,19 +319,22 @@ public class ReunionService {
     }
 
     public List<ReunionEntity> getAllUpcomingReunions() {
-        return reunionRepository.findByEtatOrderByDateAscHeureAsc(etat.avenir);
+        User currentUser = getCurrentUser();
+        return reunionRepository.findByUserAndEtatOrderByDateAscHeureAsc(currentUser, etat.avenir);
     }
 
     public long getUpcomingReunionsCount() {
-
-        return reunionRepository.countByEtat(etat.avenir);
-
+        User currentUser = getCurrentUser();
+        return reunionRepository.findByUserAndEtatOrderByDateAscHeureAsc(currentUser, etat.avenir).size();
     }
 
     public List<ReunionEntity> findUpcomingMeetings() {
+        User currentUser = getCurrentUser();
         LocalDate today = LocalDate.now();
-        // Trouver les 4 prochaines réunions à partir d'aujourd'hui, triées par date et heure
-        return reunionRepository.findTop4ByDateGreaterThanEqualOrderByDateAscHeureAsc(today);
-
+        return reunionRepository.findByUserAndEtatOrderByDateAscHeureAsc(currentUser, etat.avenir)
+                .stream()
+                .filter(reunion -> reunion.getDate().isAfter(today) || reunion.getDate().equals(today))
+                .limit(4)
+                .collect(Collectors.toList());
     }
 }
