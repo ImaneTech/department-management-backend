@@ -21,16 +21,16 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.web.multipart.MultipartFile;
-//import org.apache.el.stream.Optional;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 public class ReunionService {
-
+    private static final Logger logger = LoggerFactory.getLogger(ReunionService.class);
+    
     private final ReunionRepository reunionRepository;
     private final EnseignantRepository enseignentRepository;
     private final EmailService emailService;
-
 
     public ReunionService(ReunionRepository reunionRepository, EnseignantRepository enseignentRepository, EmailService emailService) {
         this.reunionRepository = reunionRepository;
@@ -40,10 +40,24 @@ public class ReunionService {
 
     private User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null && authentication.getPrincipal() instanceof User) {
-            return (User) authentication.getPrincipal();
+        logger.debug("Authentication object: {}", authentication);
+        
+        if (authentication == null) {
+            logger.error("No authentication found in SecurityContext");
+            throw new IllegalStateException("Utilisateur non authentifié");
         }
-        throw new IllegalStateException("Utilisateur non authentifié");
+        
+        Object principal = authentication.getPrincipal();
+        logger.debug("Principal type: {}", principal.getClass().getName());
+        
+        if (principal instanceof User) {
+            User user = (User) principal;
+            logger.debug("User found: {}", user.getId());
+            return user;
+        } else {
+            logger.error("Principal is not a User instance: {}", principal);
+            throw new IllegalStateException("Type d'utilisateur non supporté");
+        }
     }
 
     public ReunionEntity creerReunion(ReunionEntity reunion) {
@@ -87,10 +101,32 @@ public class ReunionService {
     }
 
     public ReunionEntity getReunionById(Long id) {
+        logger.debug("Trying to get reunion with id: {}", id);
         User currentUser = getCurrentUser();
-        return reunionRepository.findById(id)
-                .filter(reunion -> reunion.getUser().equals(currentUser))
+        logger.debug("Current user: {}", currentUser.getId());
+        
+        ReunionEntity reunion = reunionRepository.findById(id)
                 .orElse(null);
+                
+        if (reunion == null) {
+            logger.debug("Reunion not found with id: {}", id);
+            return null;
+        }
+        
+        logger.debug("Found reunion: {}, user: {}", reunion.getId(), reunion.getUser() != null ? reunion.getUser().getId() : "null");
+        
+        // Si la réunion n'a pas d'utilisateur associé, on la considère comme accessible à tous
+        if (reunion.getUser() == null) {
+            logger.debug("Reunion has no user associated, allowing access");
+            return reunion;
+        }
+        
+        if (!reunion.getUser().getId().equals(currentUser.getId())) {
+            logger.debug("User {} is not authorized to access reunion {}", currentUser.getId(), id);
+            return null;
+        }
+        
+        return reunion;
     }
 
 

@@ -6,6 +6,8 @@ import com.university.deptmgmt.department_management_backend.model.ReunionEntity
 import com.university.deptmgmt.department_management_backend.repository.ReunionRepository;
 import com.university.deptmgmt.department_management_backend.service.EmailService;
 import com.university.deptmgmt.department_management_backend.service.ReunionService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +25,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("/reunions")
 public class ReunionController {
+    private static final Logger logger = LoggerFactory.getLogger(ReunionController.class);
 
     private final ReunionService reunionService;
 
@@ -38,12 +41,21 @@ public class ReunionController {
 
     @GetMapping("/{id}")
     @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<ReunionEntity> getReunionById(@PathVariable Long id) {
-        ReunionEntity reunion = reunionService.getReunionById(id);
-        if (reunion != null) {
-            return ResponseEntity.ok(reunion);
-        } else {
-            return ResponseEntity.notFound().build();
+    public ResponseEntity<?> getReunionById(@PathVariable Long id) {
+        logger.debug("Getting reunion with id: {}", id);
+        try {
+            ReunionEntity reunion = reunionService.getReunionById(id);
+            if (reunion != null) {
+                return ResponseEntity.ok(reunion);
+            } else {
+                logger.warn("Reunion not found or access denied for id: {}", id);
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body("Vous n'avez pas accès à cette réunion ou elle n'existe pas");
+            }
+        } catch (Exception e) {
+            logger.error("Error getting reunion: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body("Une erreur est survenue lors de la récupération de la réunion");
         }
     }
 
@@ -55,12 +67,24 @@ public class ReunionController {
 
     @PutMapping("/{id}")
     @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<ReunionEntity> updateEtat(@PathVariable Long id, @RequestBody EtatDTO etatDto) {
+    public ResponseEntity<?> updateEtat(@PathVariable Long id, @RequestBody EtatDTO etatDto) {
+        logger.debug("Updating reunion status for id: {} to status: {}", id, etatDto.getEtat());
         try {
+            ReunionEntity reunion = reunionService.getReunionById(id);
+            if (reunion == null) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body("Vous n'avez pas accès à cette réunion ou elle n'existe pas");
+            }
+            
             ReunionEntity updatedReunion = reunionService.updateReunionEtat(id, etatDto.getEtat());
             return ResponseEntity.ok(updatedReunion);
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
+        } catch (IllegalStateException e) {
+            logger.warn("Invalid state transition: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            logger.error("Error updating reunion status: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body("Une erreur est survenue lors de la mise à jour du statut");
         }
     }
 
