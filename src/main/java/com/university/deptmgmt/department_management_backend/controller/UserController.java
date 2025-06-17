@@ -135,20 +135,22 @@ public class UserController {
     }
 
 
-    // POST /users/change-password -> change password
     @PostMapping("/change-password")
     public ResponseEntity<?> changePassword(
             Principal principal,
             @RequestBody PasswordChangeRequest request) {
+
+        System.out.println("Changement de mot de passe demandé par : " + principal.getName());
+        System.out.println("CurrentPassword: " + request.getCurrentPassword());
+        System.out.println("NewPassword: " + request.getNewPassword());
+
         User user = userService.getUserByUsername(principal.getName());
 
-        // Verify current password
         if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body("Current password is incorrect");
         }
 
-        // Update password
         userService.updatePassword(user, request.getNewPassword());
 
         return ResponseEntity.ok().build();

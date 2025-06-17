@@ -54,7 +54,7 @@ public class ModuleEntity {
     private boolean avecSortie;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "filiere_id", nullable = false)
+    @JoinColumn(name = "filiere_id")
     private FiliereEntity filiere;
 
     public FiliereEntity getFiliere() {

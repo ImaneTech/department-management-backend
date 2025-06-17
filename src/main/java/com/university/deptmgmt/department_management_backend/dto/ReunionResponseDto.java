@@ -15,4 +15,8 @@ public class ReunionResponseDto {
     private boolean envoyerEmail;
     private String categorie;
     private String etat;
+
+    // Champs supplémentaires pour éviter LazyInitializationException
+    private String nomDepartement;
+    private String nomChefDepartement;
 }

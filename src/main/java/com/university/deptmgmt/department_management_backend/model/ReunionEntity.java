@@ -104,6 +104,7 @@ public class ReunionEntity {
     // getter et setter
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
+    @JsonIgnore
     private User user;
 
     public Long getIdReunion() {
