@@ -2,9 +2,11 @@ package com.university.deptmgmt.department_management_backend.service;
 
 import com.university.deptmgmt.department_management_backend.model.FiliereEntity;
 import com.university.deptmgmt.department_management_backend.model.User;
+import com.university.deptmgmt.department_management_backend.model.Departement;
 import com.university.deptmgmt.department_management_backend.model.activity;
 import com.university.deptmgmt.department_management_backend.repository.ActivityRepository;
 import com.university.deptmgmt.department_management_backend.repository.FiliereRepository;
+import com.university.deptmgmt.department_management_backend.repository.DepartementRepository;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -30,11 +32,13 @@ public class FiliereService {
 
     private final FiliereRepository filiereRepository;
     private final ActivityRepository activityRepository;
+    private final DepartementRepository departementRepository;
 
     @Autowired
-    public FiliereService(FiliereRepository filiereRepository, ActivityRepository activityRepository) {
+    public FiliereService(FiliereRepository filiereRepository, ActivityRepository activityRepository, DepartementRepository departementRepository) {
         this.filiereRepository = filiereRepository;
         this.activityRepository = activityRepository;
+        this.departementRepository = departementRepository;
     }
 
     @Transactional
@@ -140,10 +144,14 @@ public class FiliereService {
                 // dateCreation (LocalDate) - assuming yyyy-MM-dd formatted String in Excel
                 if(row.getCell(4) != null) {
                     String dateStr = row.getCell(4).getStringCellValue();
-                    f.setDateCreation(LocalDate.parse(dateStr));
+                    f.setDateCreation(LocalDate.parse(dateStr).atStartOfDay());
                 }
 
-                f.setDepartement(row.getCell(5).getStringCellValue());
+                // Gérer le département
+                String departementNom = row.getCell(5).getStringCellValue();
+                Departement departement = departementRepository.findByName(departementNom)
+                    .orElseThrow(() -> new IllegalArgumentException("Département non trouvé: " + departementNom));
+                f.setDepartement(departement);
 
                 if(row.getCell(6) != null) {
                     f.setDescription(row.getCell(6).getStringCellValue());
