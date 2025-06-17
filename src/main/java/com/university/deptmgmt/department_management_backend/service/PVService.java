@@ -3,32 +3,24 @@ import com.university.deptmgmt.department_management_backend.repository.Enseigna
 import com.university.deptmgmt.department_management_backend.repository.PVRepository;
 import com.university.deptmgmt.department_management_backend.model.EnseignantEntity;
 import com.university.deptmgmt.department_management_backend.model.PV;
-
-
-
-import com.itextpdf.text.*;
-import com.itextpdf.text.pdf.*;
-
-
-import org.apache.poi.xwpf.usermodel.ParagraphAlignment;
+import com.university.deptmgmt.department_management_backend.model.User;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.transaction.annotation.Transactional;
 
-import com.itextpdf.text.pdf.PdfWriter;
-import org.apache.poi.xwpf.usermodel.*;
-import org.apache.poi.xwpf.usermodel.XWPFParagraph;
-
+import com.itextpdf.text.DocumentException;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.stream.Collectors;
-import org.springframework.transaction.annotation.Transactional;
 
+import org.apache.poi.xwpf.usermodel.ParagraphAlignment;
+import org.apache.poi.xwpf.usermodel.*;
+import org.apache.poi.xwpf.usermodel.XWPFParagraph;
 
-
-import org.apache.poi.xwpf.usermodel.XWPFDocument;
-import org.apache.poi.xwpf.usermodel.XWPFRun;
 import org.apache.poi.util.Units;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import com.itextpdf.text.Document;
@@ -36,20 +28,30 @@ import com.itextpdf.text.Document;
 import java.io.FileInputStream;
 import java.io.InputStream;
 
+import com.itextpdf.text.Element;
+import com.itextpdf.text.Image;
+import com.itextpdf.text.Paragraph;
+import com.itextpdf.text.Rectangle;
+import com.itextpdf.text.pdf.PdfPCell;
+import com.itextpdf.text.pdf.PdfPTable;
+import com.itextpdf.text.pdf.PdfWriter;
 
-
-
+import com.itextpdf.text.Font;
+import com.itextpdf.text.FontFactory;
+import com.itextpdf.text.Chunk;
+import com.itextpdf.text.Phrase;
 
 @Service
 public class PVService {
-
-
-
-    @Autowired
-    private PVRepository pvRepository;
+    private static final Logger logger = LoggerFactory.getLogger(PVService.class);
+    private final PVRepository pvRepository;
+    private final EnseignantRepository enseignantRepository;
 
     @Autowired
-    private EnseignantRepository enseignantRepository;
+    public PVService(PVRepository pvRepository, EnseignantRepository enseignantRepository) {
+        this.pvRepository = pvRepository;
+        this.enseignantRepository = enseignantRepository;
+    }
 
     public PV savePV(PV pv, List<Long> presentsIds, List<Long> absentsIds) {
         List<EnseignantEntity> presents = enseignantRepository.findAllById(presentsIds);
@@ -204,67 +206,6 @@ public class PVService {
         return byteArrayOutputStream.toByteArray();
     }
 
-
-/*
-    public byte[] generatePdf(PV pv) throws DocumentException, IOException {
-        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-        Document document = new Document();
-        PdfWriter.getInstance(document, byteArrayOutputStream);
-        document.open();
-
-        // Ajouter le titre centré
-        Paragraph title = new Paragraph("PROCÈS-VERBAL\nDE RÉUNION\nN°" + pv.getIdPV());
-        title.setAlignment(Paragraph.ALIGN_CENTER);
-        document.add(title);
-
-        document.add(new Paragraph(" ")); // espace
-
-        // Données de la réunion
-        document.add(new Paragraph("Réunion de .........................................."));
-        document.add(new Paragraph("Date         : " + pv.getDate()));
-        document.add(new Paragraph("Heure        : " + pv.getHeure()));
-        document.add(new Paragraph("Lieu         : " + pv.getLieu()));
-        document.add(new Paragraph(" ")); // espace
-
-        // Présents et absents
-        String presents = pv.getPersonnesPresentes().stream().map(p -> "Pr." + p.getNom()).collect(Collectors.joining(" , "));
-        String absents = pv.getPersonnesAbsentes().stream().map(p -> "Pr." + p.getNom()).collect(Collectors.joining(" , "));
-        document.add(new Paragraph("Personnes Présentes : " + presents));
-        document.add(new Paragraph("Personnes Absentes  : " + absents));
-        document.add(new Paragraph(" "));
-
-        // Ordre du jour
-        document.add(new Paragraph("Ordre du Jour :"));
-        document.add(new Paragraph(pv.getOrdreDuJour()));
-        document.add(new Paragraph(" "));
-
-        // Décisions
-        document.add(new Paragraph("Décisions prises / Actions à entreprendre :"));
-        for (String d : pv.getDecisions().split(";")) {
-            document.add(new Paragraph("• " + d.trim()));
-        }
-        document.add(new Paragraph(" "));
-
-        // Remarques
-        document.add(new Paragraph("Remarques :"));
-        if (pv.getRemarques() != null && !pv.getRemarques().isEmpty()) {
-            document.add(new Paragraph(pv.getRemarques()));
-        } else {
-            document.add(new Paragraph("-"));
-        }
-
-        document.add(new Paragraph(" "));
-
-        // Prochaine réunion et signature
-        document.add(new Paragraph("Date de la Prochaine Réunion : " + (pv.getDateProchaine() != null ? pv.getDateProchaine() : "-")));
-        Paragraph signature = new Paragraph("Signature");
-        signature.setAlignment(Paragraph.ALIGN_RIGHT);
-        document.add(signature);
-
-        document.close();
-        return byteArrayOutputStream.toByteArray();
-    }
-*/
     public byte[] generateWord(PV pv) throws IOException {
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
         XWPFDocument document = new XWPFDocument();
@@ -404,12 +345,10 @@ public class PVService {
         return byteArrayOutputStream.toByteArray();
     }
 
-
     private void createParagraph(XWPFDocument document, String text) {
         XWPFParagraph paragraph = document.createParagraph();
         paragraph.createRun().setText(text);
     }
-
 
     @Transactional
     public Optional<PV> getPVById(Long id) {
@@ -421,6 +360,56 @@ public class PVService {
         return optionalPV;
     }
 
+    @Transactional
+    public PV addPV(PV pv, User user) {
+        logger.info("Adding new PV for user: {}", user.getEmail());
+        pv.setUser(user);
+        return pvRepository.save(pv);
+    }
+
+    public List<PV> getAllPVs(User user) {
+        logger.info("Getting all PVs for user: {}", user.getEmail());
+        return pvRepository.findByUser(user);
+    }
+
+    public PV getPVById(Long id, User user) {
+        logger.info("Getting PV with id: {} for user: {}", id, user.getEmail());
+        return pvRepository.findById(id)
+                .filter(pv -> pv.getUser().equals(user))
+                .orElseThrow(() -> new RuntimeException("PV not found or access denied"));
+    }
+
+    @Transactional
+    public PV updatePV(Long id, PV pvDetails, User user) {
+        logger.info("Updating PV with id: {} for user: {}", id, user.getEmail());
+        return pvRepository.findById(id)
+                .filter(pv -> pv.getUser().equals(user))
+                .map(pv -> {
+                    pv.setSujet(pvDetails.getSujet());
+                    pv.setDate(pvDetails.getDate());
+                    pv.setHeure(pvDetails.getHeure());
+                    pv.setLieu(pvDetails.getLieu());
+                    pv.setPersonnesPresentes(pvDetails.getPersonnesPresentes());
+                    pv.setPersonnesAbsentes(pvDetails.getPersonnesAbsentes());
+                    pv.setOrdreDuJour(pvDetails.getOrdreDuJour());
+                    pv.setDecisions(pvDetails.getDecisions());
+                    pv.setRemarques(pvDetails.getRemarques());
+                    pv.setDateProchaine(pvDetails.getDateProchaine());
+                    return pvRepository.save(pv);
+                })
+                .orElseThrow(() -> new RuntimeException("PV not found or access denied"));
+    }
+
+    @Transactional
+    public void deletePV(Long id, User user) {
+        logger.info("Deleting PV with id: {} for user: {}", id, user.getEmail());
+        pvRepository.findById(id)
+                .filter(pv -> pv.getUser().equals(user))
+                .ifPresentOrElse(
+                    pv -> pvRepository.delete(pv),
+                    () -> { throw new RuntimeException("PV not found or access denied"); }
+                );
+    }
 }
 
 

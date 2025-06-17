@@ -3,10 +3,11 @@ package com.university.deptmgmt.department_management_backend.controller;
 import com.university.deptmgmt.department_management_backend.model.EnseignantEntity;
 import com.university.deptmgmt.department_management_backend.model.User;
 import com.university.deptmgmt.department_management_backend.service.EnseignantService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,69 +16,56 @@ import java.util.Map;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/enseignant")
-@RequiredArgsConstructor
+@RequestMapping("/enseignants")
 @CrossOrigin(origins = "http://localhost:3000")
 public class EnseignantController {
+    private static final Logger logger = LoggerFactory.getLogger(EnseignantController.class);
+    private final EnseignantService enseignantService;
 
-
-    @Autowired
-    private EnseignantService enseignantService;
+    public EnseignantController(EnseignantService enseignantService) {
+        this.enseignantService = enseignantService;
+    }
 
     @PostMapping
-    public ResponseEntity<?> addEnseignant(@RequestBody EnseignantEntity enseignant,
-                                           @AuthenticationPrincipal User currentUser) {
-        try {
-            EnseignantEntity saved = enseignantService.addEnseignant(enseignant, currentUser);
-            return new ResponseEntity<>(
-                    Map.of("message", "Enseignant créé avec succès", "enseignant", saved),
-                    HttpStatus.CREATED
-            );
-        } catch (IllegalArgumentException e) {
-            return new ResponseEntity<>(Map.of("error", e.getMessage()), HttpStatus.BAD_REQUEST);
-        }
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<EnseignantEntity> createEnseignant(@RequestBody EnseignantEntity enseignant,
+                                                           @AuthenticationPrincipal User user) {
+        logger.info("Creating new enseignant for user: {}", user.getEmail());
+        return ResponseEntity.ok(enseignantService.addEnseignant(enseignant, user));
     }
 
     @GetMapping
-    public List<EnseignantEntity> getAllEnseignants() {
-        return enseignantService.getAllEnseignants();
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<List<EnseignantEntity>> getAllEnseignants(@AuthenticationPrincipal User user) {
+        logger.info("Getting all enseignants for user: {}", user.getEmail());
+        return ResponseEntity.ok(enseignantService.getAllEnseignants(user));
     }
 
-    //  Get by ID
     @GetMapping("/{id}")
-    public ResponseEntity<?> getEnseignantById(@PathVariable Long id) {
-        Optional<EnseignantEntity> enseignantOpt = enseignantService.getEnseignantById(id);
-        if (enseignantOpt.isPresent()) {
-            return new ResponseEntity<>(enseignantOpt.get(), HttpStatus.OK);
-        } else {
-            return new ResponseEntity<>("Enseignant non trouvé avec l'id : " + id, HttpStatus.NOT_FOUND);
-        }
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<EnseignantEntity> getEnseignantById(@PathVariable Long id,
+                                                            @AuthenticationPrincipal User user) {
+        logger.info("Getting enseignant with id: {} for user: {}", id, user.getEmail());
+        return ResponseEntity.ok(enseignantService.getEnseignantById(id, user));
     }
 
-    //  SUPPRESSION par ID
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteEnseignant(@PathVariable Long id) {
-        try {
-            enseignantService.deleteEnseignent(id);
-            return new ResponseEntity<>("Enseignant supprimé avec succès", HttpStatus.OK);
-        } catch (IllegalArgumentException e) {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
-        }
-
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Void> deleteEnseignant(@PathVariable Long id,
+                                               @AuthenticationPrincipal User user) {
+        logger.info("Deleting enseignant with id: {} for user: {}", id, user.getEmail());
+        enseignantService.deleteEnseignant(id, user);
+        return ResponseEntity.ok().build();
     }
+
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateEnseignant(@PathVariable Long id, @RequestBody EnseignantEntity enseignantDetails) {
-        try {
-            EnseignantEntity updated = enseignantService.updateEnseignant(id, enseignantDetails);
-            return new ResponseEntity<>(updated, HttpStatus.OK);
-        } catch (IllegalArgumentException e) {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
-        } catch (Exception e) {
-            return new ResponseEntity<>("Erreur lors de la modification", HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<EnseignantEntity> updateEnseignant(@PathVariable Long id,
+                                                           @RequestBody EnseignantEntity enseignantDetails,
+                                                           @AuthenticationPrincipal User user) {
+        logger.info("Updating enseignant with id: {} for user: {}", id, user.getEmail());
+        return ResponseEntity.ok(enseignantService.updateEnseignant(id, enseignantDetails, user));
     }
-
-
 
     @PostMapping("/import")
     public ResponseEntity<?> importEnseignants(@RequestBody List<EnseignantEntity> enseignants) {
@@ -90,10 +78,10 @@ public class EnseignantController {
                     .body("Erreur lors de l'import: " + e.getMessage());
         }
     }
+
     @GetMapping("/count")
     public ResponseEntity<Long> getTeacherCount() {
         long count = enseignantService.getEnseignantCount();
         return ResponseEntity.ok(count);
     }
-
 }

@@ -10,8 +10,11 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;
@@ -21,11 +24,8 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-
 public class EnseignantService {
-
-
-    @Autowired
+    private static final Logger logger = LoggerFactory.getLogger(EnseignantService.class);
     private final EnseignantRepository enseignantRepository;
 
     public EnseignantService(EnseignantRepository enseignantRepository) {
@@ -35,56 +35,46 @@ public class EnseignantService {
     @Autowired
     private ActivityRepository activityRepository;
 
-    public EnseignantEntity addEnseignant(EnseignantEntity enseignant, User currentUser) {
-        if (enseignant.getNom() == null || enseignant.getEmail() == null) {
-            throw new IllegalArgumentException("Nom et Email sont obligatoires.");
-        }
-
-        EnseignantEntity savedEnseignant = enseignantRepository.save(enseignant);
-
-        // Créer et sauvegarder l'activité
-        activity newActivity = new activity();
-        newActivity.setDescription("Nouvel enseignant ajouté : " + enseignant.getNom());
-        newActivity.setTime(LocalDateTime.now());
-        newActivity.setUser(currentUser);
-        newActivity.setDepartment(currentUser.getDepartement());
-        activityRepository.save(newActivity);
-
-        return savedEnseignant;
-    }
-    public Optional<EnseignantEntity> getEnseignantById(Long id) {
-        return enseignantRepository.findById(id);
+    @Transactional
+    public EnseignantEntity addEnseignant(EnseignantEntity enseignant, User user) {
+        logger.info("Adding new enseignant: {} {} for user: {}", 
+                   enseignant.getPrenom(), enseignant.getNom(), user.getEmail());
+        enseignant.setUser(user);
+        return enseignantRepository.save(enseignant);
     }
 
-
-    public List<EnseignantEntity> getAllEnseignants() {
-        return enseignantRepository.findAll();
+    public List<EnseignantEntity> getAllEnseignants(User user) {
+        logger.info("Getting all enseignants for user: {}", user.getEmail());
+        return enseignantRepository.findByUser(user);
     }
 
-    // Suppression par ID
-    public void deleteEnseignent(Long id) {
-        if (!enseignantRepository.existsById(id)) {
-            throw new IllegalArgumentException("Aucun enseignant trouvé avec l'ID : " + id);
-        }
-        enseignantRepository.deleteById(id);
+    public EnseignantEntity getEnseignantById(Long id, User user) {
+        logger.info("Getting enseignant with id: {} for user: {}", id, user.getEmail());
+        return enseignantRepository.findById(id)
+                .filter(enseignant -> enseignant.getUser().equals(user))
+                .orElseThrow(() -> new RuntimeException("Enseignant not found or access denied"));
     }
 
+    @Transactional
+    public EnseignantEntity updateEnseignant(Long id, EnseignantEntity enseignantDetails, User user) {
+        logger.info("Updating enseignant with id: {} for user: {}", id, user.getEmail());
+        EnseignantEntity enseignant = getEnseignantById(id, user);
+        enseignant.setNom(enseignantDetails.getNom());
+        enseignant.setPrenom(enseignantDetails.getPrenom());
+        enseignant.setEmail(enseignantDetails.getEmail());
+        enseignant.setTelephone(enseignantDetails.getTelephone());
+        enseignant.setDateNaissance(enseignantDetails.getDateNaissance());
+        enseignant.setAdresse(enseignantDetails.getAdresse());
+        enseignant.setSexe(enseignantDetails.getSexe());
+        enseignant.setStatus(enseignantDetails.getStatus());
+        return enseignantRepository.save(enseignant);
+    }
 
-
-    public EnseignantEntity updateEnseignant(Long id, EnseignantEntity enseignantDetails) {
-        EnseignantEntity existing = enseignantRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Enseignant non trouvé avec id " + id));
-
-        if (enseignantDetails.getNom() != null) existing.setNom(enseignantDetails.getNom());
-        if (enseignantDetails.getPrenom() != null) existing.setPrenom(enseignantDetails.getPrenom());
-        if (enseignantDetails.getTelephone() != null) existing.setTelephone(enseignantDetails.getTelephone());
-        if (enseignantDetails.getEmail() != null) existing.setEmail(enseignantDetails.getEmail());
-        if (enseignantDetails.getDateNaissance() != null) existing.setDateNaissance(enseignantDetails.getDateNaissance());
-        if (enseignantDetails.getAdresse() != null) existing.setAdresse(enseignantDetails.getAdresse());
-        if (enseignantDetails.getSexe() != null) existing.setSexe(enseignantDetails.getSexe());
-        if (enseignantDetails.getStatus() != null) existing.setStatus(enseignantDetails.getStatus());
-
-        return enseignantRepository.save(existing);
+    @Transactional
+    public void deleteEnseignant(Long id, User user) {
+        logger.info("Deleting enseignant with id: {} for user: {}", id, user.getEmail());
+        EnseignantEntity enseignant = getEnseignantById(id, user);
+        enseignantRepository.delete(enseignant);
     }
 
     public void saveFromExcel(MultipartFile file) throws Exception {
