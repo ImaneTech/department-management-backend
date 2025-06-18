@@ -1,9 +1,10 @@
 package com.university.deptmgmt.department_management_backend.model;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
-@Entity
-public class activity {
 
+@Entity
+@Table(name = "activity")
+public class activity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -13,7 +14,7 @@ public class activity {
     private LocalDateTime time;
 
     @ManyToOne
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "user_id", referencedColumnName = "id")
     private User user;
 
     @ManyToOne
@@ -58,6 +59,6 @@ public class activity {
     }
 
     public void setDepartment(Departement department) {
-        this.departement = departement;
+        this.departement = department;
     }
 }

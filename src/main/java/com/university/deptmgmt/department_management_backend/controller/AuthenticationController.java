@@ -64,12 +64,12 @@ public class AuthenticationController {
     @PostMapping("/verify-code")
     public ResponseEntity<Map<String, String>> verifyCode(@RequestParam String email, @RequestParam String code) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
 
         Map<String, String> response = new HashMap<>();
 
         if (user.isVerified()) {
-            response.put("message", "User already verified");
+            response.put("message", "L'utilisateur est déjà vérifié");
             return ResponseEntity.badRequest().body(response);
         }
 
@@ -83,10 +83,10 @@ public class AuthenticationController {
             user.setCodeExpiration(null);
             userRepository.save(user);
 
-            response.put("message", "Verification successful");
+            response.put("message", "Vérification réussie");
             return ResponseEntity.ok(response);
         } else {
-            response.put("message", "Invalid or expired code");
+            response.put("message", "Code invalide ou expiré");
             return ResponseEntity.badRequest().body(response);
         }
     }
@@ -97,7 +97,7 @@ public class AuthenticationController {
     public ResponseEntity<?> forgotPassword(@RequestBody ForgotPasswordRequest request) {
         try {
             User user = userService.findByEmail(request.getEmail())
-                    .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+                    .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé"));
 
             String resetTokenString = generateResetToken();
 
@@ -113,7 +113,7 @@ public class AuthenticationController {
 
             return ResponseEntity.ok().body(new MessageResponse("Instructions de réinitialisation du mot de passe envoyées par e-mail"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(new MessageResponse("Error: " + e.getMessage()));
+            return ResponseEntity.badRequest().body(new MessageResponse("Erreur : " + e.getMessage()));
         }
     }
 
@@ -129,10 +129,10 @@ public class AuthenticationController {
             String newPassword = request.getNewPassword();
 
             Token resetToken = tokenService.findByResetToken(token)
-                    .orElseThrow(() -> new RuntimeException("Invalid or expired token"));
+                    .orElseThrow(() -> new RuntimeException("Jeton invalide ou expiré"));
 
             if (resetToken.getResetTokenExpiry().isBefore(LocalDateTime.now())) {
-                return ResponseEntity.badRequest().body(new MessageResponse("Reset token has expired"));
+                return ResponseEntity.badRequest().body(new MessageResponse("Le jeton de réinitialisation a expiré"));
             }
 
             User user = resetToken.getUser();
@@ -145,7 +145,7 @@ public class AuthenticationController {
 
             return ResponseEntity.ok(new MessageResponse("Le mot de passe a été réinitialisé avec succès"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(new MessageResponse("Error: " + e.getMessage()));
+            return ResponseEntity.badRequest().body(new MessageResponse("Erreur : " + e.getMessage()));
         }
     }
 

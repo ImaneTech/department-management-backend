@@ -72,6 +72,7 @@ public class Token {
     public void setRefreshToken(String refreshToken) {
         this.refreshToken = refreshToken;
     }
+
     public String getResetToken() {
         return resetToken;
     }
@@ -80,7 +81,6 @@ public class Token {
         this.resetToken = resetToken;
     }
 
-    // Getter and Setter for resetTokenExpiry
     public LocalDateTime getResetTokenExpiry() {
         return resetTokenExpiry;
     }

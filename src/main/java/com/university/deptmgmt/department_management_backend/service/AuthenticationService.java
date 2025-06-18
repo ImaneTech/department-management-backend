@@ -173,10 +173,10 @@ public class AuthenticationService {
 
     public ResponseEntity<String> verifyCode(String email, String code) {
         User user = repository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
 
         if (user.isVerified()) {
-            return ResponseEntity.badRequest().body("User already verified");
+            return ResponseEntity.badRequest().body("L'utilisateur est déjà vérifié");
         }
 
         if (user.getVerificationCode() != null &&
@@ -189,9 +189,9 @@ public class AuthenticationService {
             user.setCodeExpiration(null);
             repository.save(user);
 
-            return ResponseEntity.ok("Verification successful");
+            return ResponseEntity.ok("Vérification réussie");
         } else {
-            return ResponseEntity.badRequest().body("Invalid or expired code");
+            return ResponseEntity.badRequest().body("Code invalide ou expiré");
         }
     }
 
@@ -219,11 +219,11 @@ public class AuthenticationService {
     }
 
 
-    public void sendResetEmail(String toEmail, String token) {
+    public void sendResetEmail(String toEmail, String access_token) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(toEmail);
         String subject = "Demande de réinitialisation de mot de passe";
-        String resetUrl = "http://localhost:3000/reset-password?token=" + token;
+        String resetUrl = "http://localhost:3000/reset-password?access_token=" + access_token;
         message.setSubject(subject);
         message.setText( "Vous avez demandé à réinitialiser votre mot de passe. Veuillez cliquer sur le lien ci-dessous pour procéder à la réinitialisation :\n\n" + resetUrl +
                 "\n\n⚠️ Ce lien est valable pendant 1 heure. Passé ce délai, vous devrez effectuer une nouvelle demande.\n\n" +

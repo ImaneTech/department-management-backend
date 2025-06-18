@@ -28,10 +28,10 @@ public class UploadController {
     public ResponseEntity<String> uploadFiliere(@RequestParam("file") MultipartFile file) {
         try {
             filiereService.saveFromExcel(file);
-            return ResponseEntity.ok("Filiere uploaded");
+            return ResponseEntity.ok("Filière importée avec succès");
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity.status(500).body("Failed to upload filiere");
+            return ResponseEntity.status(500).body("Échec de l'importation de la filière");
         }
     }
 
@@ -39,10 +39,10 @@ public class UploadController {
     public ResponseEntity<String> uploadModule(@RequestParam("file") MultipartFile file) {
         try {
             moduleService.saveFromExcel(file);
-            return ResponseEntity.ok("Module uploaded");
+            return ResponseEntity.ok("Module importé avec succès");
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity.status(500).body("Failed to upload module");
+            return ResponseEntity.status(500).body("Échec de l'importation du module");
         }
     }
 
@@ -50,10 +50,10 @@ public class UploadController {
     public ResponseEntity<String> uploadEnseignant(@RequestParam("file") MultipartFile file) {
         try {
             enseignantService.saveFromExcel(file);
-            return ResponseEntity.ok("Enseignant uploaded");
+            return ResponseEntity.ok("Enseignant importé avec succès");
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity.status(500).body("Failed to upload enseignant");
+            return ResponseEntity.status(500).body("Échec de l'importation de l'enseignant");
         }
     }
 }
