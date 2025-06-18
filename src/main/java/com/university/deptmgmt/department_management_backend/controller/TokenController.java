@@ -25,7 +25,6 @@ public class TokenController {
         this.userService = userService;
     }
 
-    // Endpoint to handle forgot password requests
     @PostMapping("/forgot-password")
     public ResponseEntity<?> forgotPassword(@RequestBody ForgotPasswordRequest request) {
         try {
@@ -47,14 +46,10 @@ public class TokenController {
 
             tokenService.save(resetToken);
 
-            // Here you would call your email sending logic, e.g.:
-            // emailService.sendResetPasswordEmail(user.getEmail(), resetTokenString);
-
             return ResponseEntity.ok("Reset password instructions sent to email");
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Error: " + e.getMessage());
         }
     }
 
-    // You can add endpoints like verify reset token, reset password, etc. here
 }

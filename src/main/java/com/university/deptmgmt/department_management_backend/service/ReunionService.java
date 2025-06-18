@@ -84,15 +84,6 @@ public class ReunionService {
         return reunionRepository.findTopByOrderByDateDescHeureDesc();
     }
 
-  /*  // Ajoutez cette méthode
-    public ReunionEntity updateReunionEtat(Long id, etat nouvelEtat) {
-        ReunionEntity reunion = reunionRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Réunion non trouvée"));
-
-        reunion.setEtat(nouvelEtat);
-        return reunionRepository.save(reunion);
-    }*/
-
     @Transactional
     public ReunionEntity updateReunionEtat(Long id, etat nouvelEtat) {
         ReunionEntity reunion = reunionRepository.findById(id)
@@ -107,30 +98,6 @@ public class ReunionService {
     }
 
 
-/*
-
-    @Transactional
-    public ReunionEntity uploadPvFile(Long reunionId, MultipartFile file) {
-        ReunionEntity reunion = reunionRepository.findById(reunionId)
-                .orElseThrow(() -> new RuntimeException("Réunion non trouvée"));
-
-        try {
-            String uploadDir = "uploads/pv";
-            Files.createDirectories(Paths.get(uploadDir));
-
-            String fileName = "pv_" + reunionId + "_" + file.getOriginalFilename();
-            Path filePath = Paths.get(uploadDir, fileName);
-            Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
-
-            // Pour accès via HTTP
-            reunion.setPvFilePath("/uploads/pv/" + fileName);
-
-            return reunionRepository.save(reunion);
-        } catch (IOException e) {
-            throw new RuntimeException("Erreur lors de l'upload du PV : " + e.getMessage(), e);
-        }
-    }
-*/
 
 
     @Transactional
@@ -149,85 +116,6 @@ public class ReunionService {
         }
     }
 
-
-/*
-    public ReunionEntity creerReunionDepuisDto(ReunionDto dto) {
-        ReunionEntity reunion = new ReunionEntity();
-        reunion.setSujet(dto.getSujet());
-        reunion.setDate(LocalDate.parse(dto.getDate()));
-        reunion.setHeure(LocalTime.parse(dto.getHeure()));
-        reunion.setLieu(dto.getLieu());
-        reunion.setDescription(dto.getDescription());
-        reunion.setCategorie(CategorieReunion.valueOf(dto.getCategorie().toUpperCase()));
-        reunion.setEnvoyerEmail(dto.isEnvoyerEmail());
-
-        // Récupérer les enseignants depuis la base
-        List<EnseignantEntity> enseignants = dto.getEnseignants().stream()
-                .map(e -> enseignentRepository.findById(e.getIdEnseignent()).orElse(null))
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
-
-        reunion.setEnseignants(enseignants);
-
-        // Sauvegarde
-        ReunionEntity saved = reunionRepository.save(reunion);
-
-        // Envoi email
-        if (dto.isEnvoyerEmail()) {
-            String message = String.format(
-                    "Bonjour,\n\nVous êtes invité à une réunion :\n\nSujet: %s\nDate: %s\nHeure: %s\nLieu: %s\nDescription: %s\n\nMerci.",
-                    dto.getSujet(), dto.getDate(), dto.getHeure(), dto.getLieu(), dto.getDescription()
-            );
-
-            emailService.envoyerInvitation(enseignants, "Invitation à une réunion", message);
-        }
-
-        return saved;
-    }*/
-/*
-    @Transactional
-    public ReunionEntity creerReunionDepuisDto(ReunionDto dto) {
-        ReunionEntity reunion = new ReunionEntity();
-        reunion.setSujet(dto.getSujet());
-        reunion.setDate(LocalDate.parse(dto.getDate()));
-        reunion.setHeure(LocalTime.parse(dto.getHeure()));
-        reunion.setLieu(dto.getLieu());
-        reunion.setDescription(dto.getDescription());
-        reunion.setCategorie(CategorieReunion.valueOf(dto.getCategorie().toUpperCase()));
-        reunion.setEnvoyerEmail(dto.isEnvoyerEmail());
-        reunion.setEtat(etat.avenir); // Définir l'état par défaut
-
-        // Récupérer les enseignants depuis la base
-        List<EnseignantEntity> enseignants = dto.getEnseignants().stream()
-                .map(e -> enseignentRepository.findById(e.getIdEnseignent())
-                        .filter(Optional::isPresent)
-                        .map(Optional::get)
-                        .collect(Collectors.toList()));
-
-        reunion.setEnseignants(enseignants);
-
-        // Sauvegarde
-        ReunionEntity saved = reunionRepository.save(reunion);
-
-        // Envoi email si demandé
-        if (dto.isEnvoyerEmail() && !enseignants.isEmpty()) {
-            String message = String.format(
-                    "Bonjour,\n\nVous êtes invité à une réunion :\n\nSujet: %s\nDate: %s\nHeure: %s\nLieu: %s\nDescription: %s\n\nCordialement.",
-                    dto.getSujet(), dto.getDate(), dto.getHeure(), dto.getLieu(), dto.getDescription()
-            );
-
-            try {
-                emailService.envoyerInvitation(enseignants, "Invitation à une réunion: " + dto.getSujet(), message);
-            } catch (Exception e) {
-                // Log l'erreur mais ne pas interrompre le processus
-                System.err.println("Erreur lors de l'envoi des emails: " + e.getMessage());
-            }
-        }
-
-        return saved;
-    }
-*/
-
     @Transactional
     public ReunionEntity creerReunionDepuisDto(ReunionDto dto) {
         ReunionEntity reunion = new ReunionEntity();
@@ -241,7 +129,7 @@ public class ReunionService {
         reunion.setEtat(etat.avenir);
 
         List<EnseignantEntity> enseignants = Optional.ofNullable(dto.getEnseignants())
-                .orElse(Collections.emptyList())  // si null, on remplace par une liste vide
+                .orElse(Collections.emptyList())
                 .stream()
                 .map(e -> enseignentRepository.findById(e.getIdEnseignent()))
                 .filter(Optional::isPresent)
@@ -250,7 +138,7 @@ public class ReunionService {
 
         reunion.setEnseignants(enseignants);
 
-        // ... reste du code inchangé
+
         // Sauvegarde
         ReunionEntity saved = reunionRepository.save(reunion);
 
@@ -258,7 +146,7 @@ public class ReunionService {
         if (reunion.getDepartement() != null) {
             nomDepartement = reunion.getDepartement().getName();
         }
-        // Envoi email si demandé
+        // Envoi email
         if (dto.isEnvoyerEmail() && !enseignants.isEmpty()) {
 
             String message = String.format(
@@ -275,7 +163,6 @@ public class ReunionService {
             try {
                 emailService.envoyerInvitation(enseignants, "Invitation à une réunion: " + dto.getSujet(), message);
             } catch (Exception e) {
-                // Log l'erreur mais ne pas interrompre le processus
                 System.err.println("Erreur lors de l'envoi des emails: " + e.getMessage());
             }
         }

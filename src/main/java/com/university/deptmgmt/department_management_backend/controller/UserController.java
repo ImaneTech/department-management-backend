@@ -140,9 +140,6 @@ public class UserController {
             Principal principal,
             @RequestBody PasswordChangeRequest request) {
 
-        System.out.println("Changement de mot de passe demandé par : " + principal.getName());
-        System.out.println("CurrentPassword: " + request.getCurrentPassword());
-        System.out.println("NewPassword: " + request.getNewPassword());
 
         User user = userService.getUserByUsername(principal.getName());
 

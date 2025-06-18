@@ -15,26 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
-/*
-@RestController
-@RequestMapping("/modules")
-@CrossOrigin(origins="*")
-public class ModuleConroller {
 
-@Autowired
-private ModuleService moduleService;
-
-@PostMapping
-public ModuleEntity addModule(@RequestBody ModuleEntity module) {
-    return moduleService .addModule(module);}
-
-    @GetMapping
-    public List<ModuleEntity> getAllModules()
-    {
-        return moduleService.getAllModules();
-    }
-}
-*/
 
 @RestController
 @RequestMapping("/modules")
@@ -52,19 +33,6 @@ public class ModuleController {
 
     }
 
-/*
-    @PostMapping
-    public ResponseEntity<?> addModule(@RequestBody ModuleEntity module, @AuthenticationPrincipal User currentUser) {
-        try {
-            ModuleEntity savedModule = moduleService.addModule(module, currentUser);
-            return new ResponseEntity<>(
-                    Map.of("message", "Module créé avec succès", "module", savedModule),
-                    HttpStatus.CREATED
-            );
-        } catch (IllegalArgumentException e) {
-            return new ResponseEntity<>(Map.of("error", e.getMessage()), HttpStatus.BAD_REQUEST);
-        }
-    }*/
 
     @PostMapping
     public ResponseEntity<?> addModule(@RequestBody Map<String, Object> payload, @AuthenticationPrincipal User currentUser) {

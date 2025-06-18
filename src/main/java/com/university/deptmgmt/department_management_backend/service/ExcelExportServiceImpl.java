@@ -85,7 +85,7 @@ public class ExcelExportServiceImpl implements ExcelExportService {
             row.createCell(colIndex).setCellValue(total);
         }
 
-        // === Ajuster la largeur des colonnes ===
+        // === la largeur des colonnes ===
         for (int i = 0; i <= cles.size() + 1; i++) {
             sheet.autoSizeColumn(i);
         }
@@ -127,7 +127,7 @@ public class ExcelExportServiceImpl implements ExcelExportService {
             row.createCell(3).setCellValue(data.getTotalHeures() != null ? data.getTotalHeures() : 0);
         }
 
-        // === Ajuster la largeur des colonnes ===
+        // === la largeur des colonnes ===
         for (int i = 0; i < 4; i++) {
             sheet.autoSizeColumn(i);
         }

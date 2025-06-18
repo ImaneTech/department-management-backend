@@ -99,17 +99,6 @@ public class EnseignantService {
 
                 EnseignantEntity enseignant = new EnseignantEntity();
 
-//                // Assume columns: fullName (0), email (1)
-//                Cell fullNameCell = row.getCell(0);
-//                Cell emailCell = row.getCell(1);
-//
-//                if (fullNameCell != null) {
-//                    enseignant.setFullName(fullNameCell.getStringCellValue());
-//                }
-//                if (emailCell != null) {
-//                    enseignant.setEmail(emailCell.getStringCellValue());
-//                }
-
                 enseignants.add(enseignant);
             }
         }

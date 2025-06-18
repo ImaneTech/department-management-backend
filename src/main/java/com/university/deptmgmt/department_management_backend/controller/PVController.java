@@ -74,7 +74,7 @@ public class PVController {
                     .headers(headers)
                     .body(pdfBytes);
         } catch (Exception e) {
-            e.printStackTrace(); // 👈 Ajoute ça si ce n’est pas déjà fait
+            e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Erreur lors de la génération du fichier PDF.".getBytes());
         }
     }
@@ -98,7 +98,7 @@ public class PVController {
                         .headers(headers)
                         .body(wordBytes);
             } catch (Exception e) {
-                e.printStackTrace(); // 👈 Ajoute ça si ce n’est pas déjà fait
+                e.printStackTrace(); 
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Erreur lors de la génération du fichier PDF.".getBytes());
             }
 

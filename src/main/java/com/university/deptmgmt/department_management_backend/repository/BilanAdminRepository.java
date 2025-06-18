@@ -76,7 +76,7 @@ public interface BilanAdminRepository extends JpaRepository<BilanAdmin, Long> {
             FROM enseignant e
             LEFT JOIN charge_horaire ch ON ch.enseignant_id = e.id_enseignent
             LEFT JOIN filiere f ON ch.filiere_id = f.filiere_id
-            LEFT JOIN departement d ON f.departement_id = d.id
+            LEFT JOIN departement d ON f.departement = d.id
             WHERE d.id = :departementId 
             AND EXTRACT(YEAR FROM ch.date_creation) BETWEEN :previousYear AND :currentYear
             GROUP BY

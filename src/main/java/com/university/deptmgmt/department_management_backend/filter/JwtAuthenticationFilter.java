@@ -37,7 +37,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String path = request.getServletPath();
 
-        // ✅ Skip JWT validation for public endpoints
+        //Skip JWT validation for public endpoints
         if (path.startsWith("/register") || path.startsWith("/login") || path.startsWith("/refresh_token") || path.startsWith("/verify-code")) {
             filterChain.doFilter(request, response);
             return;
@@ -55,11 +55,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             email = jwtService.extractEmail(token);
         } catch (Exception e) {
-            // 🔴 Log optionnel
-            System.out.println("Token invalide : " + e.getMessage());
-            // Option : tu peux retourner une erreur ici si tu veux bloquer les requêtes invalides
-            // response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            // return;
+
             filterChain.doFilter(request, response);
             return;
         }

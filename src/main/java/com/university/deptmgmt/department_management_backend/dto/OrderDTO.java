@@ -4,9 +4,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Data Transfer Object for Order.
- */
+
 public class OrderDTO {
 
     private Long id;

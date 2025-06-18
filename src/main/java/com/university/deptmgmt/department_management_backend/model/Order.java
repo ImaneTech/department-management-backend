@@ -1,6 +1,8 @@
 package com.university.deptmgmt.department_management_backend.model;
 
 import jakarta.persistence.*;
+import lombok.Setter;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,19 +11,23 @@ import java.util.List;
 @Table(name = "orders")
 public class Order {
 
+    @Setter
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Setter
     private LocalDate date;
 
+    @Setter
     private String status;
 
     // One order can have many items
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItem> items = new ArrayList<>();
 
-    // Commentaire en String maintenant
+    // Commentaire
+    @Setter
     private String comments;
 
     public Order() {}
@@ -34,13 +40,10 @@ public class Order {
 
     // Getters and setters
     public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
 
     public LocalDate getDate() { return date; }
-    public void setDate(LocalDate date) { this.date = date; }
 
     public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
 
     public List<OrderItem> getItems() { return items; }
     public void setItems(List<OrderItem> items) {
@@ -65,7 +68,4 @@ public class Order {
         return comments;
     }
 
-    public void setComments(String comments) {
-        this.comments = comments;
-    }
 }

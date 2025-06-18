@@ -129,7 +129,6 @@ public class UserService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé"));
 
-        // ⚠️ Ceci force le chargement du proxy
         Hibernate.initialize(user.getDepartement());
 
         return user;

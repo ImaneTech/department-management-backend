@@ -72,30 +72,6 @@ public class ModuleService {
     public ModuleService(ModuleRepository moduleRepository) {
         this.moduleRepository = moduleRepository;
     }
-/*
-    @Autowired
-    private ActivityRepository activityRepository;
-
-    public ModuleEntity addModule(ModuleEntity module, User currentUser) {
-        if (!module.isAvecSortie() && module.getNbrHeurSortie() != null && module.getNbrHeurSortie() > 0) {
-            throw new IllegalArgumentException("Vous ne pouvez pas définir des heures de sortie si 'AvecSortie' est false.");
-        }
-
-        ModuleEntity savedModule = moduleRepository.save(module);
-
-        // Créer et enregistrer l'activité
-        activity newActivity = new activity();
-        newActivity.setDescription("Nouveau module ajouté : " + module.getIntitule());
-        newActivity.setTime(LocalDateTime.now());
-        newActivity.setUser(currentUser);
-        newActivity.setDepartment(currentUser.getDepartement());
-        activityRepository.save(newActivity);
-
-        return savedModule;
-    }
-*/
-
-
 
     @Autowired
     private FiliereRepository filiereRepository;
@@ -175,21 +151,6 @@ public class ModuleService {
 
                 ModuleEntity module = new ModuleEntity();
 
-//                // Assume columns: code (0), title (1), filiereId (2)
-//                Cell idCell = row.getCell(0);
-//                Cell titleCell = row.getCell(1);
-//                Cell filiereIdCell = row.getCell(2);
-//
-//                if (idCell != null) {
-//                    module.setIdModule(idCell.getStringCellValue());
-//                }
-//                if (titleCell != null) {
-//                    module.setTitle(titleCell.getStringCellValue());
-//                }
-//                if (filiereIdCell != null) {
-//                    // If filiereId is numeric
-//                    module.setFiliereId((long) filiereIdCell.getNumericCellValue());
-//                }
 
                 modules.add(module);
             }

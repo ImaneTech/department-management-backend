@@ -33,12 +33,6 @@ public class ReunionController {
     public ReunionController(ReunionService reunionService) {
         this.reunionService = reunionService;
     }
-/*
-        @PostMapping
-        public ResponseEntity<ReunionEntity> creerReunion(@RequestBody ReunionEntity reunion) {
-            ReunionEntity saved = reunionService.creerReunion(reunion);
-            return ResponseEntity.ok(saved);
-        }*/
 
     @GetMapping("/enseignants")
     public ResponseEntity<List<EnseignantEntity>> getAllEnseignants() {

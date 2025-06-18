@@ -169,102 +169,42 @@ public class PVService {
         signature.setAlignment(Element.ALIGN_RIGHT);
         document.add(signature);
 
-        // --------- Tableau de Signatures ---------
-        document.add(Chunk.NEWLINE);
-
-        PdfPTable signatureTable = new PdfPTable(2); // 2 colonnes : Participant, Signature
-        signatureTable.setWidthPercentage(100);
-        signatureTable.setSpacingBefore(10f);
-
-// Entêtes
-        PdfPCell participantHeader = new PdfPCell(new Phrase("Participant"));
-        PdfPCell signHeader = new PdfPCell(new Phrase("Signature"));
-        participantHeader.setHorizontalAlignment(Element.ALIGN_CENTER);
-        signHeader.setHorizontalAlignment(Element.ALIGN_CENTER);
-        participantHeader.setMinimumHeight(25f);
-        signHeader.setMinimumHeight(25f);
-        signatureTable.addCell(participantHeader);
-        signatureTable.addCell(signHeader);
-
-// Lignes : un par participant présent
-        for (EnseignantEntity prof : pv.getPersonnesPresentes()) {
-            PdfPCell nameCell = new PdfPCell(new Phrase("Pr. " + prof.getNom()+ prof.getPrenom()));
-            PdfPCell signCell = new PdfPCell(new Phrase(""));
-
-            nameCell.setMinimumHeight(35f);
-            signCell.setMinimumHeight(35f);
-
-            signatureTable.addCell(nameCell);
-            signatureTable.addCell(signCell);
-        }
-
-        document.add(signatureTable);
-
-        document.close();
-        return byteArrayOutputStream.toByteArray();
-    }
-
-
-/*
-    public byte[] generatePdf(PV pv) throws DocumentException, IOException {
-        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-        Document document = new Document();
-        PdfWriter.getInstance(document, byteArrayOutputStream);
-        document.open();
-
-        // Ajouter le titre centré
-        Paragraph title = new Paragraph("PROCÈS-VERBAL\nDE RÉUNION\nN°" + pv.getIdPV());
-        title.setAlignment(Paragraph.ALIGN_CENTER);
-        document.add(title);
-
-        document.add(new Paragraph(" ")); // espace
-
-        // Données de la réunion
-        document.add(new Paragraph("Réunion de .........................................."));
-        document.add(new Paragraph("Date         : " + pv.getDate()));
-        document.add(new Paragraph("Heure        : " + pv.getHeure()));
-        document.add(new Paragraph("Lieu         : " + pv.getLieu()));
-        document.add(new Paragraph(" ")); // espace
-
-        // Présents et absents
-        String presents = pv.getPersonnesPresentes().stream().map(p -> "Pr." + p.getNom()).collect(Collectors.joining(" , "));
-        String absents = pv.getPersonnesAbsentes().stream().map(p -> "Pr." + p.getNom()).collect(Collectors.joining(" , "));
-        document.add(new Paragraph("Personnes Présentes : " + presents));
-        document.add(new Paragraph("Personnes Absentes  : " + absents));
-        document.add(new Paragraph(" "));
-
-        // Ordre du jour
-        document.add(new Paragraph("Ordre du Jour :"));
-        document.add(new Paragraph(pv.getOrdreDuJour()));
-        document.add(new Paragraph(" "));
-
-        // Décisions
-        document.add(new Paragraph("Décisions prises / Actions à entreprendre :"));
-        for (String d : pv.getDecisions().split(";")) {
-            document.add(new Paragraph("• " + d.trim()));
-        }
-        document.add(new Paragraph(" "));
-
-        // Remarques
-        document.add(new Paragraph("Remarques :"));
-        if (pv.getRemarques() != null && !pv.getRemarques().isEmpty()) {
-            document.add(new Paragraph(pv.getRemarques()));
-        } else {
-            document.add(new Paragraph("-"));
-        }
-
-        document.add(new Paragraph(" "));
-
-        // Prochaine réunion et signature
-        document.add(new Paragraph("Date de la Prochaine Réunion : " + (pv.getDateProchaine() != null ? pv.getDateProchaine() : "-")));
-        Paragraph signature = new Paragraph("Signature");
-        signature.setAlignment(Paragraph.ALIGN_RIGHT);
-        document.add(signature);
+//        // --------- Tableau de Signatures ---------
+//        document.add(Chunk.NEWLINE);
+//
+//        PdfPTable signatureTable = new PdfPTable(2); // 2 colonnes : Participant, Signature
+//        signatureTable.setWidthPercentage(100);
+//        signatureTable.setSpacingBefore(10f);
+//
+//// Entêtes
+//        PdfPCell participantHeader = new PdfPCell(new Phrase("Participant"));
+//        PdfPCell signHeader = new PdfPCell(new Phrase("Signature"));
+//        participantHeader.setHorizontalAlignment(Element.ALIGN_CENTER);
+//        signHeader.setHorizontalAlignment(Element.ALIGN_CENTER);
+//        participantHeader.setMinimumHeight(25f);
+//        signHeader.setMinimumHeight(25f);
+//        signatureTable.addCell(participantHeader);
+//        signatureTable.addCell(signHeader);
+//
+//// Lignes : un par participant présent
+//        for (EnseignantEntity prof : pv.getPersonnesPresentes()) {
+//            PdfPCell nameCell = new PdfPCell(new Phrase("Pr. " + prof.getNom()+ prof.getPrenom()));
+//            PdfPCell signCell = new PdfPCell(new Phrase(""));
+//
+//            nameCell.setMinimumHeight(35f);
+//            signCell.setMinimumHeight(35f);
+//
+//            signatureTable.addCell(nameCell);
+//            signatureTable.addCell(signCell);
+//        }
+//
+//        document.add(signatureTable);
 
         document.close();
         return byteArrayOutputStream.toByteArray();
     }
-*/
+
+
     public byte[] generateWord(PV pv) throws IOException {
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
         XWPFDocument document = new XWPFDocument();
@@ -368,35 +308,35 @@ public class PVService {
         XWPFRun signatureRun = signaturePara.createRun();
         signatureRun.setText("Signature");
 
-// Espace avant tableau
-        document.createParagraph().createRun().addBreak();
-
-// --------- Tableau de Signatures ---------
-        XWPFTable signatureTable = document.createTable(pv.getPersonnesPresentes().size() + 1, 2);
-
-// Entêtes
-        signatureTable.getRow(0).getCell(0).setText("Participant");
-        signatureTable.getRow(0).getCell(1).setText("Signature");
-
-// Remplir avec les participants présents
-        int rowIndex = 1;
-        for (EnseignantEntity prof : pv.getPersonnesPresentes()) {
-            XWPFTableRow row = signatureTable.getRow(rowIndex);
-
-            XWPFParagraph namePara = row.getCell(0).getParagraphs().get(0);
-            namePara.setSpacingAfter(200); // espace vertical (~10pt)
-            namePara.setSpacingBefore(200);
-            XWPFRun nameRun = namePara.createRun();
-            nameRun.setText("Pr. " + prof.getNom());
-
-            XWPFParagraph signPara = row.getCell(1).getParagraphs().get(0);
-            signPara.setSpacingAfter(200);
-            signPara.setSpacingBefore(200);
-            XWPFRun signRun = signPara.createRun();
-            signRun.setText(""); // vide pour signature
-
-            rowIndex++;
-        }
+//// Espace avant tableau
+//        document.createParagraph().createRun().addBreak();
+//
+//// --------- Tableau de Signatures ---------
+//        XWPFTable signatureTable = document.createTable(pv.getPersonnesPresentes().size() + 1, 2);
+//
+//// Entêtes
+//        signatureTable.getRow(0).getCell(0).setText("Participant");
+//        signatureTable.getRow(0).getCell(1).setText("Signature");
+//
+//// Remplir avec les participants présents
+//        int rowIndex = 1;
+//        for (EnseignantEntity prof : pv.getPersonnesPresentes()) {
+//            XWPFTableRow row = signatureTable.getRow(rowIndex);
+//
+//            XWPFParagraph namePara = row.getCell(0).getParagraphs().get(0);
+//            namePara.setSpacingAfter(200); // espace vertical (~10pt)
+//            namePara.setSpacingBefore(200);
+//            XWPFRun nameRun = namePara.createRun();
+//            nameRun.setText("Pr. " + prof.getNom());
+//
+//            XWPFParagraph signPara = row.getCell(1).getParagraphs().get(0);
+//            signPara.setSpacingAfter(200);
+//            signPara.setSpacingBefore(200);
+//            XWPFRun signRun = signPara.createRun();
+//            signRun.setText(""); // vide pour signature
+//
+//            rowIndex++;
+//        }
 
 
         // Finaliser

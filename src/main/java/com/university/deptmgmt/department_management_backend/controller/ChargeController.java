@@ -16,30 +16,30 @@ public class ChargeController {
 
     private final ChargeService chargeService;
 
-    // ✅ Enregistrer une liste de charges
+    //  Enregistrer une liste de charges
     @PostMapping
     public List<Charge> saveCharges(@RequestBody List<Charge> charges) {
         return chargeService.saveAllCharges(charges);
     }
 
-    // ✅ Récupérer toutes les charges
+    //  Récupérer toutes les charges
     @GetMapping
     public List<Charge> getAllCharges() {
         return chargeService.getAllCharges();
     }
 
-    // ✅ Récupérer les charges par enseignant
+    // Récupérer les charges par enseignant
     @GetMapping("/enseignant/{enseignantId}")
     public List<Charge> getChargesByEnseignant(@PathVariable Long enseignantId) {
         return chargeService.getChargesByEnseignant(enseignantId);
     }
 
-    // ✅ Récupérer les charges par coordinateur
+    //  Récupérer les charges par coordinateur
     @GetMapping("/coordinateur/{coordinateurId}")
     public List<Charge> getChargesByCoordinateur(@PathVariable Long coordinateurId) {
         return chargeService.getChargesByCoordinateur(coordinateurId);
     }
-    // Endpoints existants...
+
 
     // Récupérer une charge par ID
     @GetMapping("/{id}")

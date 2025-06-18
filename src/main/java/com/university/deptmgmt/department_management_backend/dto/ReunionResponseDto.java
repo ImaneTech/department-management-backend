@@ -16,7 +16,7 @@ public class ReunionResponseDto {
     private String categorie;
     private String etat;
 
-    // Champs supplémentaires pour éviter LazyInitializationException
+
     private String nomDepartement;
     private String nomChefDepartement;
 }

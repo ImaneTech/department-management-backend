@@ -16,7 +16,6 @@ public class OrderComment {
     private LocalDateTime createdAt;
 
     public OrderComment() {
-        // Required by JPA
     }
 
     public OrderComment(String text, LocalDateTime createdAt) {
