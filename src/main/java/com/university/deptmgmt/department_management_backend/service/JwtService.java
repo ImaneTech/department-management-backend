@@ -76,6 +76,10 @@ public class JwtService {
     }
 
     private Claims extractAllClaims(String token) {
+        if (token == null || token.trim().isEmpty() || token.chars().filter(ch -> ch == '.').count() != 2) {
+            throw new IllegalArgumentException("Token is malformed or empty");
+        }
+
         return Jwts
                 .parserBuilder()
                 .setSigningKey(getSigninKey())
@@ -83,6 +87,7 @@ public class JwtService {
                 .parseClaimsJws(token)
                 .getBody();
     }
+
 
     public String generateAccessToken(User user) {
         return generateToken(user, accessTokenExpire);

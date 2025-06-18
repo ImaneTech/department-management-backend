@@ -51,7 +51,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         String token = authHeader.substring(7);
-        String email = jwtService.extractEmail(token);
+        String email= null;
+        try {
+            email = jwtService.extractEmail(token);
+        } catch (Exception e) {
+            // 🔴 Log optionnel
+            System.out.println("Token invalide : " + e.getMessage());
+            // Option : tu peux retourner une erreur ici si tu veux bloquer les requêtes invalides
+            // response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            // return;
+            filterChain.doFilter(request, response);
+            return;
+        }
 
         if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             UserDetails userDetails = userDetailsService.loadUserByUsername(email);

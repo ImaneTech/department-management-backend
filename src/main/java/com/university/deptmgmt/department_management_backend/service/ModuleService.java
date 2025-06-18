@@ -158,9 +158,9 @@ public class ModuleService {
     public boolean deleteModule(Long id) {
         if (moduleRepository.existsById(id)) {
             moduleRepository.deleteById(id);
-            return true; // Suppression réussie
+            return true;
         }
-        return false; // Module non trouvé
+        return false;
     }
 
     public void saveFromExcel(MultipartFile file) throws Exception {

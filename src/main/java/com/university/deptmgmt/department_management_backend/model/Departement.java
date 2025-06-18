@@ -1,9 +1,6 @@
 package com.university.deptmgmt.department_management_backend.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,6 +8,8 @@ import lombok.Setter;
 @Setter
 @Getter
 @Entity
+
+@Table(name = "departement")
 public class Departement {
 
     @Id
