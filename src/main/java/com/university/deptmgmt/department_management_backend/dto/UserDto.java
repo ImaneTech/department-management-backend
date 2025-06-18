@@ -35,4 +35,3 @@ public class UserDto {
         this.departement = departement;
     }
 }
-

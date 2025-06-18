@@ -118,7 +118,7 @@ public class UserService {
         UserDto userDto = new UserDto();
         userDto.setFullName(fullName.trim());
         userDto.setEmail(user.getEmail());
-        userDto.setDepartement(departementId);
+        userDto.setDepartement(departementId); // <- ici maintenant c’est Long, pas String
 
         return userDto;
     }
@@ -129,10 +129,10 @@ public class UserService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé"));
 
+        // ⚠️ Ceci force le chargement du proxy
         Hibernate.initialize(user.getDepartement());
 
         return user;
     }
 
 }
-

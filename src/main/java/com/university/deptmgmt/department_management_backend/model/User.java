@@ -101,7 +101,7 @@ public class User implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return Collections.emptyList(); // No roles provided
+        return Collections.emptyList();
     }
 
     public Departement getDepartement() {

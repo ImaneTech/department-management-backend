@@ -5,14 +5,21 @@ import com.university.deptmgmt.department_management_backend.dto.ReunionDto;
 
 import com.university.deptmgmt.department_management_backend.dto.EtatDTO;
 import com.university.deptmgmt.department_management_backend.dto.ReunionDto;
+import com.university.deptmgmt.department_management_backend.dto.ReunionResponseDto;
 import com.university.deptmgmt.department_management_backend.model.EnseignantEntity;
 import com.university.deptmgmt.department_management_backend.model.ReunionEntity;
+import com.university.deptmgmt.department_management_backend.model.User;
 import com.university.deptmgmt.department_management_backend.repository.ReunionRepository;
+import com.university.deptmgmt.department_management_backend.repository.UserRepository;
 import com.university.deptmgmt.department_management_backend.service.EmailService;
 import com.university.deptmgmt.department_management_backend.service.ReunionService;
+import com.university.deptmgmt.department_management_backend.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
@@ -29,10 +36,20 @@ import org.springframework.web.multipart.MultipartFile;
 public class ReunionController {
 
     private final ReunionService reunionService;
+    private final UserRepository userRepository;
+    private final UserService userService;
 
-    public ReunionController(ReunionService reunionService) {
+    public ReunionController(ReunionService reunionService, UserRepository userRepository, UserService userService) {
         this.reunionService = reunionService;
+        this.userRepository = userRepository;
+        this.userService = userService;
     }
+/*
+        @PostMapping("/extern")
+        public ResponseEntity<ReunionEntity> creerReunion(@RequestBody ReunionEntity reunion) {
+            ReunionEntity saved = reunionService.creerReunion(reunion);
+            return ResponseEntity.ok(saved);
+        }*/
 
     @GetMapping("/enseignants")
     public ResponseEntity<List<EnseignantEntity>> getAllEnseignants() {
@@ -51,8 +68,8 @@ public class ReunionController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ReunionEntity>> getAllReunions() {
-        return ResponseEntity.ok(reunionService.getAllReunions());
+    public ResponseEntity<List<ReunionResponseDto>> getAllUpcomingReunions() {
+        return ResponseEntity.ok(reunionService.getAllUpcomingReunions());
     }
 
     @PutMapping("/{id}")
@@ -120,9 +137,15 @@ public class ReunionController {
     }
 
 
+
     @PostMapping
     public ResponseEntity<ReunionEntity> creerReunion(@RequestBody ReunionDto dto) {
-        ReunionEntity saved = reunionService.creerReunionDepuisDto(dto);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+
+        User user = userService.getUserWithDepartementByEmail(email); // version avec init
+
+        ReunionEntity saved = reunionService.creerReunionDepuisDto(dto, user);
         return ResponseEntity.ok(saved);
     }
 
@@ -138,4 +161,6 @@ public class ReunionController {
         return ResponseEntity.ok(meetings);
     }
 
+
 }
+

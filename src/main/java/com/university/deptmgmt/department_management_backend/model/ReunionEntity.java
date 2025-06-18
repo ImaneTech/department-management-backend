@@ -3,7 +3,7 @@ package com.university.deptmgmt.department_management_backend.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-        import lombok.AllArgsConstructor;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -45,7 +45,7 @@ public class ReunionEntity {
     private String email;
 
     //@Column(name = "status")
-   // private etat etat; // "a-venir", "terminee"
+    // private etat etat; // "a-venir", "terminee"
     @Column(name = "etat")
     @Enumerated(EnumType.STRING)
     private etat etat;
