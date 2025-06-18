@@ -9,12 +9,9 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -26,94 +23,72 @@ import java.util.Optional;
 
 @Service
 public class FiliereService {
-    private static final Logger logger = LoggerFactory.getLogger(FiliereService.class);
 
-    private final FiliereRepository filiereRepository;
-    private final ActivityRepository activityRepository;
+
+
+    public FiliereService(FiliereRepository filiereRepository) {
+        this.filiereRepository = filiereRepository;
+    }
+
 
     @Autowired
-    public FiliereService(FiliereRepository filiereRepository, ActivityRepository activityRepository) {
-        this.filiereRepository = filiereRepository;
-        this.activityRepository = activityRepository;
+    private FiliereRepository filiereRepository;
+
+    @Autowired
+    private ActivityRepository activityRepository;
+
+
+
+    //Get All
+    public List<FiliereEntity> getAllFilieres() {
+        return filiereRepository.findAll();
+    }
+     //
+     // Ajout d'une filière + création de l'activité associée
+     public FiliereEntity addFiliere(FiliereEntity filiere, User currentUser) {
+         // Sauvegarder la filière
+         FiliereEntity savedFiliere = filiereRepository.save(filiere);
+
+         // Créer et sauvegarder l'activité
+         activity newActivity = new activity();
+         newActivity.setDescription("Nouvelle filière ajoutée : " + filiere.getNom());
+         newActivity.setTime(LocalDateTime.now());
+         newActivity.setUser(currentUser);
+         newActivity.setDepartment(currentUser.getDepartement());
+         activityRepository.save(newActivity);
+
+         return savedFiliere;
+     }
+
+    public Optional<FiliereEntity> getFiliereById(Long id) {
+        return filiereRepository.findById(id);
     }
 
-    @Transactional
-    public FiliereEntity addFiliere(FiliereEntity filiere, User currentUser) {
-        logger.debug("Adding filiere for user: {}", currentUser.getId());
-        filiere.setUser(currentUser);
-        return filiereRepository.save(filiere);
-    }
 
-    public Optional<FiliereEntity> getFiliereById(Long id, User currentUser) {
-        logger.debug("Getting filiere {} for user: {}", id, currentUser.getId());
-        Optional<FiliereEntity> filiere = filiereRepository.findById(id);
-        
-        if (filiere.isPresent()) {
-            FiliereEntity f = filiere.get();
-            // Si la filière n'a pas d'utilisateur associé ou si c'est l'utilisateur courant
-            if (f.getUser() == null || f.getUser().getId().equals(currentUser.getId())) {
-                return filiere;
-            }
-        }
-        return Optional.empty();
-    }
-
-    public List<FiliereEntity> getAllFilieres(User currentUser) {
-        logger.debug("Getting all filieres for user: {}", currentUser.getId());
-        return filiereRepository.findByUser(currentUser);
-    }
-
-    @Transactional
-    public FiliereEntity updateFiliere(Long id, FiliereEntity filiereDetails, User currentUser) {
-        logger.debug("Updating filiere {} for user: {}", id, currentUser.getId());
-        Optional<FiliereEntity> optionalFiliere = filiereRepository.findById(id);
-        
-        if (optionalFiliere.isPresent()) {
-            FiliereEntity filiere = optionalFiliere.get();
-            
-            // Vérifier si l'utilisateur a le droit de modifier cette filière
-            if (filiere.getUser() != null && !filiere.getUser().getId().equals(currentUser.getId())) {
-                throw new IllegalStateException("Vous n'avez pas le droit de modifier cette filière");
-            }
-
-            // Mettre à jour les champs
-            if (filiereDetails.getCode() != null) filiere.setCode(filiereDetails.getCode());
-            if (filiereDetails.getNom() != null) filiere.setNom(filiereDetails.getNom());
-            if (filiereDetails.getCycle() != null) filiere.setCycle(filiereDetails.getCycle());
-            if (filiereDetails.getEtat() != null) filiere.setEtat(filiereDetails.getEtat());
-            if (filiereDetails.getNombreSemestre() != null) filiere.setNombreSemestre(filiereDetails.getNombreSemestre());
-            if (filiereDetails.getCapacite() != null) filiere.setCapacite(filiereDetails.getCapacite());
-            if (filiereDetails.getNiveauAdmission() != null) filiere.setNiveauAdmission(filiereDetails.getNiveauAdmission());
-            if (filiereDetails.getDateCreation() != null) filiere.setDateCreation(filiereDetails.getDateCreation());
-            if (filiereDetails.getResponsable() != null) filiere.setResponsable(filiereDetails.getResponsable());
-            if (filiereDetails.getDepartement() != null) filiere.setDepartement(filiereDetails.getDepartement());
-            if (filiereDetails.getDescription() != null) filiere.setDescription(filiereDetails.getDescription());
-
+    public FiliereEntity updateFiliere(Long id, FiliereEntity filiereDetails) {
+        return filiereRepository.findById(id).map(filiere -> {
+            filiere.setCode(filiereDetails.getCode());
+            filiere.setNom(filiereDetails.getNom());
+            filiere.setCycle(filiereDetails.getCycle());
+            filiere.setEtat(filiereDetails.getEtat());
+            filiere.setNombreSemestre(filiereDetails.getNombreSemestre());
+            filiere.setCapacite(filiereDetails.getCapacite());
+            filiere.setNiveauAdmission(filiereDetails.getNiveauAdmission());
+            filiere.setDateCreation(filiereDetails.getDateCreation());
+            filiere.setResponsable(filiereDetails.getResponsable());
+            filiere.setDepartement(filiereDetails.getDepartement());
+            filiere.setDescription(filiereDetails.getDescription());
             return filiereRepository.save(filiere);
-        }
-        throw new IllegalStateException("Filière non trouvée");
+        }).orElseThrow(() -> new RuntimeException("Filière not found with ID: " + id));
     }
 
-    @Transactional
-    public void deleteFiliere(Long id, User currentUser) {
-        logger.debug("Deleting filiere {} for user: {}", id, currentUser.getId());
-        Optional<FiliereEntity> filiere = filiereRepository.findById(id);
-        
-        if (filiere.isPresent()) {
-            FiliereEntity f = filiere.get();
-            // Vérifier si l'utilisateur a le droit de supprimer cette filière
-            if (f.getUser() != null && !f.getUser().getId().equals(currentUser.getId())) {
-                throw new IllegalStateException("Vous n'avez pas le droit de supprimer cette filière");
-            }
-            filiereRepository.deleteById(id);
-        } else {
-            throw new IllegalStateException("Filière non trouvée");
+    public void deleteFiliere(Long id) {
+        if (!filiereRepository.existsById(id)) {
+            throw new RuntimeException("Filière not found with ID: " + id);
         }
+        filiereRepository.deleteById(id);
     }
 
-    public long getFiliereCount() {
-        return filiereRepository.count();
-    }
 
     //EXCEL:
 
@@ -205,4 +180,11 @@ public class FiliereService {
 
         return savedFilieres;
     }
+    public long getFiliereCount() {
+        return filiereRepository.count();
+    }
+
+
+
+
 }

@@ -6,7 +6,6 @@ import com.university.deptmgmt.department_management_backend.model.ReunionEntity
 import com.university.deptmgmt.department_management_backend.repository.ReunionRepository;
 import com.university.deptmgmt.department_management_backend.service.EmailService;
 import com.university.deptmgmt.department_management_backend.service.ReunionService;
-import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,11 +45,13 @@ public class ReunionController {
         logger.debug("Getting reunion with id: {}", id);
         try {
             ReunionEntity reunion = reunionService.getReunionById(id);
-            return ResponseEntity.ok(reunion);
-        } catch (EntityNotFoundException e) {
-            logger.warn("Reunion not found or access denied for id: {}", id);
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(e.getMessage());
+            if (reunion != null) {
+                return ResponseEntity.ok(reunion);
+            } else {
+                logger.warn("Reunion not found or access denied for id: {}", id);
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body("Vous n'avez pas accès à cette réunion ou elle n'existe pas");
+            }
         } catch (Exception e) {
             logger.error("Error getting reunion: {}", e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -69,12 +70,14 @@ public class ReunionController {
     public ResponseEntity<?> updateEtat(@PathVariable Long id, @RequestBody EtatDTO etatDto) {
         logger.debug("Updating reunion status for id: {} to status: {}", id, etatDto.getEtat());
         try {
+            ReunionEntity reunion = reunionService.getReunionById(id);
+            if (reunion == null) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body("Vous n'avez pas accès à cette réunion ou elle n'existe pas");
+            }
+            
             ReunionEntity updatedReunion = reunionService.updateReunionEtat(id, etatDto.getEtat());
             return ResponseEntity.ok(updatedReunion);
-        } catch (EntityNotFoundException e) {
-            logger.warn("Reunion not found or access denied for id: {}", id);
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(e.getMessage());
         } catch (IllegalStateException e) {
             logger.warn("Invalid state transition: {}", e.getMessage());
             return ResponseEntity.badRequest().body(e.getMessage());

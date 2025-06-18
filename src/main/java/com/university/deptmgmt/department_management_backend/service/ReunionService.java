@@ -105,20 +105,28 @@ public class ReunionService {
         User currentUser = getCurrentUser();
         logger.debug("Current user: {}", currentUser.getId());
         
-        return reunionRepository.findById(id)
-                .filter(reunion -> {
-                    // Vérifier que la réunion appartient à l'utilisateur courant
-                    if (reunion.getUser() == null) {
-                        logger.warn("Reunion {} has no user associated", id);
-                        return false;
-                    }
-                    boolean isAuthorized = reunion.getUser().getId().equals(currentUser.getId());
-                    if (!isAuthorized) {
-                        logger.warn("User {} is not authorized to access reunion {}", currentUser.getId(), id);
-                    }
-                    return isAuthorized;
-                })
-                .orElseThrow(() -> new EntityNotFoundException("Réunion introuvable ou accès non autorisé"));
+        ReunionEntity reunion = reunionRepository.findById(id)
+                .orElse(null);
+                
+        if (reunion == null) {
+            logger.debug("Reunion not found with id: {}", id);
+            return null;
+        }
+        
+        logger.debug("Found reunion: {}, user: {}", reunion.getId(), reunion.getUser() != null ? reunion.getUser().getId() : "null");
+        
+        // Si la réunion n'a pas d'utilisateur associé, on la considère comme accessible à tous
+        if (reunion.getUser() == null) {
+            logger.debug("Reunion has no user associated, allowing access");
+            return reunion;
+        }
+        
+        if (!reunion.getUser().getId().equals(currentUser.getId())) {
+            logger.debug("User {} is not authorized to access reunion {}", currentUser.getId(), id);
+            return null;
+        }
+        
+        return reunion;
     }
 
 
@@ -152,31 +160,17 @@ public class ReunionService {
 
     @Transactional
     public ReunionEntity updateReunionEtat(Long id, etat nouvelEtat) {
-        logger.debug("Updating reunion {} status to {}", id, nouvelEtat);
         User currentUser = getCurrentUser();
-        
         ReunionEntity reunion = reunionRepository.findById(id)
-                .filter(r -> {
-                    if (r.getUser() == null) {
-                        logger.warn("Reunion {} has no user associated", id);
-                        return false;
-                    }
-                    boolean isAuthorized = r.getUser().getId().equals(currentUser.getId());
-                    if (!isAuthorized) {
-                        logger.warn("User {} is not authorized to update reunion {}", currentUser.getId(), id);
-                    }
-                    return isAuthorized;
-                })
-                .orElseThrow(() -> new EntityNotFoundException("Réunion introuvable ou accès non autorisé"));
+                .filter(r -> r.getUser().equals(currentUser))
+                .orElseThrow(() -> new EntityNotFoundException("Réunion introuvable"));
 
         if (reunion.getEtat() == nouvelEtat) {
-            logger.warn("Attempt to set same status {} for reunion {}", nouvelEtat, id);
             throw new IllegalStateException("Le statut est déjà à " + nouvelEtat);
         }
 
-        logger.info("Updating reunion {} status from {} to {}", id, reunion.getEtat(), nouvelEtat);
         reunion.setEtat(nouvelEtat);
-        return reunionRepository.save(reunion);
+        return reunionRepository.save(reunion);  // @Transactional garantit la persistance
     }
 
 

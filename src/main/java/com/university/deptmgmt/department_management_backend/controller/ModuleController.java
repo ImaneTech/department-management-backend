@@ -7,72 +7,123 @@ import com.university.deptmgmt.department_management_backend.repository.FiliereR
 import com.university.deptmgmt.department_management_backend.repository.ModuleRepository;
 import com.university.deptmgmt.department_management_backend.service.FiliereService;
 import com.university.deptmgmt.department_management_backend.service.ModuleService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+/*
+@RestController
+@RequestMapping("/modules")
+@CrossOrigin(origins="*")
+public class ModuleConroller {
+
+@Autowired
+private ModuleService moduleService;
+
+@PostMapping
+public ModuleEntity addModule(@RequestBody ModuleEntity module) {
+    return moduleService .addModule(module);}
+
+    @GetMapping
+    public List<ModuleEntity> getAllModules()
+    {
+        return moduleService.getAllModules();
+    }
+}
+*/
 
 @RestController
 @RequestMapping("/modules")
-@CrossOrigin(origins = "http://localhost:3000")
+@CrossOrigin(origins="http://localhost:3000")
 public class ModuleController {
-    private static final Logger logger = LoggerFactory.getLogger(ModuleController.class);
+
+
     private final ModuleRepository moduleRepository;
     private final ModuleService moduleService;
 
     @Autowired
-    public ModuleController(ModuleRepository moduleRepository, ModuleService moduleService) {
+    public  ModuleController(ModuleRepository moduleRepository,ModuleService moduleService ) {
         this.moduleRepository = moduleRepository;
-        this.moduleService = moduleService;
+        this.moduleService  = moduleService;
+
     }
+
+/*
+    @PostMapping
+    public ResponseEntity<?> addModule(@RequestBody ModuleEntity module, @AuthenticationPrincipal User currentUser) {
+        try {
+            ModuleEntity savedModule = moduleService.addModule(module, currentUser);
+            return new ResponseEntity<>(
+                    Map.of("message", "Module créé avec succès", "module", savedModule),
+                    HttpStatus.CREATED
+            );
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity<>(Map.of("error", e.getMessage()), HttpStatus.BAD_REQUEST);
+        }
+    }*/
 
     @PostMapping
-    @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<ModuleEntity> createModule(@RequestBody ModuleEntity module,
-                                                   @AuthenticationPrincipal User user) {
-        logger.info("Creating new module for user: {}", user.getEmail());
-        return ResponseEntity.ok(moduleService.addModule(module, user));
+    public ResponseEntity<?> addModule(@RequestBody Map<String, Object> payload, @AuthenticationPrincipal User currentUser) {
+        try {
+            // Convertir les données
+            ObjectMapper mapper = new ObjectMapper();
+            ModuleEntity module = mapper.convertValue(payload.get("module"), ModuleEntity.class);
+            Long filiereId = Long.valueOf(payload.get("filiereId").toString());
+
+            ModuleEntity savedModule = moduleService.addModule(module, filiereId, currentUser);
+
+            return new ResponseEntity<>(Map.of("message", "Module créé avec succès", "module", savedModule), HttpStatus.CREATED);
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity<>(Map.of("error", e.getMessage()), HttpStatus.BAD_REQUEST);
+        } catch (Exception e) {
+            return new ResponseEntity<>(Map.of("error", "Erreur serveur"), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 
-    @GetMapping
-    @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<List<ModuleEntity>> getAllModules(@AuthenticationPrincipal User user) {
-        logger.info("Getting all modules for user: {}", user.getEmail());
-        return ResponseEntity.ok(moduleService.getAllModules(user));
-    }
 
     @GetMapping("/{id}")
-    @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<ModuleEntity> getModuleById(@PathVariable Long id,
-                                                    @AuthenticationPrincipal User user) {
-        logger.info("Getting module with id: {} for user: {}", id, user.getEmail());
-        return ResponseEntity.ok(moduleService.getModuleById(id, user));
+    public ResponseEntity<?> getModuleById(@PathVariable("id") Long idModule){
+        try {
+            ModuleEntity module = moduleService.getModuleById(idModule);
+            return new ResponseEntity<>(module, HttpStatus.OK);
+        } catch (RuntimeException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+        }
     }
 
-    @PutMapping("/{id}")
-    @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<ModuleEntity> updateModule(@PathVariable Long id,
-                                                   @RequestBody ModuleEntity moduleDetails,
-                                                   @AuthenticationPrincipal User user) {
-        logger.info("Updating module with id: {} for user: {}", id, user.getEmail());
-        return ResponseEntity.ok(moduleService.updateModule(id, moduleDetails, user));
+
+    @GetMapping
+    public List<ModuleEntity> getAllModules() {
+        return moduleService.getAllModules();
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<Void> deleteModule(@PathVariable Long id,
-                                           @AuthenticationPrincipal User user) {
-        logger.info("Deleting module with id: {} for user: {}", id, user.getEmail());
-        moduleService.deleteModule(id, user);
-        return ResponseEntity.ok().build();
+    public ResponseEntity<String> deleteModule(@PathVariable("id") Long id) {
+        boolean deleted = moduleService.deleteModule(id);
+        if (deleted) {
+            return ResponseEntity.ok("Module supprimé avec succès.");
+        } else {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Module non trouvé.");
+        }
     }
+
+
+    @PutMapping("/{id}")
+    public ResponseEntity<?> updateModule(@PathVariable("id") Long id, @RequestBody ModuleEntity updatedModule) {
+        try {
+            ModuleEntity module = moduleService.updateModule(id, updatedModule);
+            return new ResponseEntity<>(module, HttpStatus.OK);
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+        } catch (RuntimeException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+        }
+    }
+
 
     @PostMapping("/import")
     public ResponseEntity<?> importModules(@RequestBody List<ModuleEntity> modules) {
@@ -85,4 +136,5 @@ public class ModuleController {
                     .body("Erreur lors de l'import: " + e.getMessage());
         }
     }
+
 }

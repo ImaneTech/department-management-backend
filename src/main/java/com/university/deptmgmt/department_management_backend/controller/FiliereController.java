@@ -4,113 +4,98 @@ import com.university.deptmgmt.department_management_backend.model.FiliereEntity
 import com.university.deptmgmt.department_management_backend.model.User;
 import com.university.deptmgmt.department_management_backend.repository.FiliereRepository;
 import com.university.deptmgmt.department_management_backend.service.FiliereService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
 @RestController
 @RequestMapping("/filieres")
 @CrossOrigin(origins = "http://localhost:3000")
 public class FiliereController {
-    private static final Logger logger = LoggerFactory.getLogger(FiliereController.class);
 
     private final FiliereRepository filiereRepository;
     private final FiliereService filiereService;
 
     @Autowired
-    public FiliereController(FiliereRepository filiereRepository, FiliereService filiereService) {
+    public FiliereController(FiliereRepository filiereRepository,FiliereService filiereService ) {
         this.filiereRepository = filiereRepository;
-        this.filiereService = filiereService;
+        this.filiereService  = filiereService;
+
     }
 
     @PostMapping
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<?> createFiliere(@RequestBody FiliereEntity filiere, @AuthenticationPrincipal User currentUser) {
-        logger.debug("Creating filiere for user: {}", currentUser.getId());
-        try {
         FiliereEntity saved = filiereService.addFiliere(filiere, currentUser);
         return ResponseEntity
                 .ok()
                 .body(Map.of("message", "Filière créée avec succès", "filiere", saved));
-        } catch (Exception e) {
-            logger.error("Error creating filiere: {}", e.getMessage(), e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "Erreur lors de la création de la filière"));
-        }
     }
 
+    // Get by id
     @GetMapping("/{id}")
-    @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<?> getFiliereById(@PathVariable Long id, @AuthenticationPrincipal User currentUser) {
-        logger.debug("Getting filiere {} for user: {}", id, currentUser.getId());
-        try {
-            Optional<FiliereEntity> optionalFiliere = filiereService.getFiliereById(id, currentUser);
+    public ResponseEntity<?> getFiliereById(@PathVariable Long id) {
+        Optional<FiliereEntity> optionalFiliere = filiereRepository.findById(id);
         if (optionalFiliere.isPresent()) {
             return ResponseEntity.ok(optionalFiliere.get());
         } else {
-                return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                        .body(Map.of("message", "Vous n'avez pas accès à cette filière ou elle n'existe pas"));
-            }
-        } catch (Exception e) {
-            logger.error("Error getting filiere: {}", e.getMessage(), e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "Erreur lors de la récupération de la filière"));
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "Filière non trouvée avec l'id " + id));
         }
     }
 
+
+
+
+
+    // Read
     @GetMapping
-    @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<?> getAllFilieres(@AuthenticationPrincipal User currentUser) {
-        logger.debug("Getting all filieres for user: {}", currentUser.getId());
-        try {
-            List<FiliereEntity> filieres = filiereService.getAllFilieres(currentUser);
-            return ResponseEntity.ok(filieres);
-        } catch (Exception e) {
-            logger.error("Error getting filieres: {}", e.getMessage(), e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "Erreur lors de la récupération des filières"));
-        }
+    public ResponseEntity<?> getAllFilieres() {
+        List<FiliereEntity> all = filiereRepository.findAll();
+        return ResponseEntity.ok(all);
     }
 
+    // Update
     @PutMapping("/{id}")
-    @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<?> updateFiliere(@PathVariable Long id, 
-                                         @RequestBody FiliereEntity filiere,
-                                         @AuthenticationPrincipal User currentUser) {
-        logger.debug("Updating filiere {} for user: {}", id, currentUser.getId());
-        try {
-            FiliereEntity updated = filiereService.updateFiliere(id, filiere, currentUser);
-            return ResponseEntity.ok(updated);
-        } catch (Exception e) {
-            logger.error("Error updating filiere: {}", e.getMessage(), e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "Erreur lors de la mise à jour de la filière"));
+    public ResponseEntity<?> updateFiliere(@PathVariable Long id, @RequestBody FiliereEntity filiereDetails) {
+        Optional<FiliereEntity> optionalFiliere = filiereRepository.findById(id);
+        if (optionalFiliere.isPresent()) {
+            FiliereEntity filiere = optionalFiliere.get();
+
+            if (filiereDetails.getCode() != null) filiere.setCode(filiereDetails.getCode());
+            if (filiereDetails.getNom() != null) filiere.setNom(filiereDetails.getNom());
+            if (filiereDetails.getCycle() != null) filiere.setCycle(filiereDetails.getCycle());
+            if (filiereDetails.getEtat() != null) filiere.setEtat(filiereDetails.getEtat());
+            if (filiereDetails.getNombreSemestre() != null) filiere.setNombreSemestre(filiereDetails.getNombreSemestre());
+            if (filiereDetails.getCapacite() != null) filiere.setCapacite(filiereDetails.getCapacite());
+            if (filiereDetails.getNiveauAdmission() != null) filiere.setNiveauAdmission(filiereDetails.getNiveauAdmission());
+            if (filiereDetails.getDateCreation() != null) filiere.setDateCreation(filiereDetails.getDateCreation());
+            if (filiereDetails.getResponsable() != null) filiere.setResponsable(filiereDetails.getResponsable());
+            if (filiereDetails.getDepartement() != null) filiere.setDepartement(filiereDetails.getDepartement());
+            if (filiereDetails.getDescription() != null) filiere.setDescription(filiereDetails.getDescription());
+
+            FiliereEntity updated = filiereRepository.save(filiere);
+            return ResponseEntity.ok(Map.of("message", "Filière mise à jour avec succès", "filiere", updated));
+        } else {
+            return ResponseEntity.status(404).body(Map.of("message", "Filière non trouvée avec l'id " + id));
         }
     }
 
+    // Delete
     @DeleteMapping("/{id}")
-    @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<?> deleteFiliere(@PathVariable Long id, @AuthenticationPrincipal User currentUser) {
-        logger.debug("Deleting filiere {} for user: {}", id, currentUser.getId());
-        try {
-            filiereService.deleteFiliere(id, currentUser);
+    public ResponseEntity<?> deleteFiliere(@PathVariable Long id) {
+        if (filiereRepository.existsById(id)) {
+            filiereRepository.deleteById(id);
             return ResponseEntity.ok(Map.of("message", "Filière supprimée avec succès"));
-        } catch (Exception e) {
-            logger.error("Error deleting filiere: {}", e.getMessage(), e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "Erreur lors de la suppression de la filière"));
+        } else {
+            return ResponseEntity.status(404).body(Map.of("message", "Filière non trouvée avec l'id " + id));
         }
     }
-
     @PostMapping("/import")
     public ResponseEntity<?> importFilieres(@RequestBody List<FiliereEntity> filieres) {
         try {
@@ -122,11 +107,11 @@ public class FiliereController {
                     .body("Erreur lors de l'import: " + e.getMessage());
         }
     }
-
     @GetMapping("/count")
     public ResponseEntity<Long> getFiliereCount() {
         long count = filiereService.getFiliereCount();
         return ResponseEntity.ok(count);
     }
+
 }
 

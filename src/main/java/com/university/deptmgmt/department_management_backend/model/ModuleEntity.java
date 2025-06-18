@@ -1,7 +1,6 @@
 package com.university.deptmgmt.department_management_backend.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -13,6 +12,7 @@ import lombok.NoArgsConstructor;
 @Data
 @Builder
 @AllArgsConstructor
+
 @NoArgsConstructor
 public class ModuleEntity {
     @Id
@@ -23,11 +23,6 @@ public class ModuleEntity {
     @Column(name = "intitule")
     private  String  intitule;
 
-    @Column(name = "code")
-    private String code;
-
-    @Column(name = "description")
-    private String description;
 
     @Column(name = "nbr_heur_total")
     private Integer heuresTotales;
@@ -41,24 +36,26 @@ public class ModuleEntity {
     @Column(name = "nbr_heur_TP")
     private Integer heuresTP;
 
+   // @Column(name = "Nbr_heur_SORTIE")
+   // private Integer Nbr_heur_SORTIE;
+   // @JsonProperty("Nbr_heur_SORTIE") // permet de lier le JSON venant du frontend
+
+
     @Column(name = "NbrheurSortie")
     @JsonProperty("NbrheurSortie")
+
     private Integer nbrHeurSortie;
 
     @Column(name = "SEMESTRE")
     private  String semestre;
 
     @Column(name = "AvecSortie")
+
     private boolean avecSortie;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "filiere_id")
     private FiliereEntity filiere;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id")
-    @JsonIgnore
-    private User user;
 
     public FiliereEntity getFiliere() {
         return filiere;
@@ -67,6 +64,7 @@ public class ModuleEntity {
     public void setFiliere(FiliereEntity filiere) {
         this.filiere = filiere;
     }
+
 
     public boolean isAvecSortie() {
         return avecSortie;
@@ -140,29 +138,7 @@ public class ModuleEntity {
         this.semestre = semestre;
     }
 
-    public String getCode() {
-        return code;
-    }
 
-    public void setCode(String code) {
-        this.code = code;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public User getUser() {
-        return user;
-    }
-
-    public void setUser(User user) {
-        this.user = user;
-    }
 }
 
 

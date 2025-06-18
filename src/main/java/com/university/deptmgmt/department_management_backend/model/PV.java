@@ -1,6 +1,5 @@
 package com.university.deptmgmt.department_management_backend.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -49,10 +48,5 @@ public class PV {
             inverseJoinColumns = @JoinColumn(name = "enseignant_id")
     )
     private List<EnseignantEntity> personnesAbsentes;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id")
-    @JsonIgnore
-    private User user;
 
 }

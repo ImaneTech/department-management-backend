@@ -1,86 +1,107 @@
 package com.university.deptmgmt.department_management_backend.controller;
 
 import com.university.deptmgmt.department_management_backend.model.PV;
-import com.university.deptmgmt.department_management_backend.model.User;
 import com.university.deptmgmt.department_management_backend.service.PVService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+import java.util.Map;
+
+
+import com.university.deptmgmt.department_management_backend.service.PVService;
+import com.university.deptmgmt.department_management_backend.model.PV;
+import com.itextpdf.text.DocumentException;
+import org.apache.poi.xwpf.usermodel.XWPFDocument;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
-import java.util.List;
+import java.util.Optional;
 
 @RestController
-@RequestMapping("/pvs")
-@CrossOrigin(origins = "http://localhost:3000")
+@RequestMapping("/pv")
+
 public class PVController {
-    private static final Logger logger = LoggerFactory.getLogger(PVController.class);
-    private final PVService pvService;
-
-    public PVController(PVService pvService) {
-        this.pvService = pvService;
-    }
-
+    @Autowired
+    private PVService pvService;
     @PostMapping
-    @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<PV> createPV(@RequestBody PV pv,
-                                     @AuthenticationPrincipal User user) {
-        logger.info("Creating new PV for user: {}", user.getEmail());
-        return ResponseEntity.ok(pvService.addPV(pv, user));
+    public PV createPV(@RequestBody Map<String, Object> requestBody) {
+        // Extraction du JSON manuellement (car personnesPresentes et Absentes sont juste des IDs)
+        PV pv = new PV();
+        pv.setSujet((String) requestBody.get("sujet"));
+        pv.setDate(java.time.LocalDate.parse((String) requestBody.get("date")));
+        pv.setHeure(java.time.LocalTime.parse((String) requestBody.get("heure")));
+        pv.setLieu((String) requestBody.get("lieu"));
+        pv.setOrdreDuJour((String) requestBody.get("ordreDuJour"));
+        pv.setDecisions((String) requestBody.get("decisions"));
+        pv.setRemarques((String) requestBody.get("remarques"));
+
+        if (requestBody.get("dateProchaine") != null && !((String) requestBody.get("dateProchaine")).isEmpty()) {
+            pv.setDateProchaine(java.time.LocalDate.parse((String) requestBody.get("dateProchaine")));
+        }
+
+        // Cast vers List<Long> depuis Object (car JSON ne connaît pas les types Java)
+        List<Integer> presentIdsRaw = (List<Integer>) requestBody.get("personnesPresentes");
+        List<Integer> absentIdsRaw = (List<Integer>) requestBody.get("personnesAbsentes");
+
+        List<Long> presentIds = presentIdsRaw.stream().map(Integer::longValue).toList();
+        List<Long> absentIds = absentIdsRaw.stream().map(Integer::longValue).toList();
+
+        return pvService.savePV(pv, presentIds, absentIds);
     }
 
-    @GetMapping
-    @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<List<PV>> getAllPVs(@AuthenticationPrincipal User user) {
-        logger.info("Getting all PVs for user: {}", user.getEmail());
-        return ResponseEntity.ok(pvService.getAllPVs(user));
+
+    // Télécharger le fichier PDF
+    @GetMapping("/pdf/{id}")
+    public ResponseEntity<byte[]> downloadPdf(@PathVariable Long id) throws DocumentException, IOException {
+        Optional<PV> pv = pvService.getPVById(id);
+        if (pv.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        // Appeler la méthode du service pour générer le PDF
+        try {
+            byte[] pdfBytes = pvService.generatePdf(pv.get());
+
+
+            // Retourner le PDF avec les bons headers pour le téléchargement
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("Content-Disposition", "attachment; filename=proces_verbal.pdf");
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .body(pdfBytes);
+        } catch (Exception e) {
+            e.printStackTrace(); // 👈 Ajoute ça si ce n’est pas déjà fait
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Erreur lors de la génération du fichier PDF.".getBytes());
+        }
     }
 
-    @GetMapping("/{id}")
-    @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<PV> getPVById(@PathVariable Long id,
-                                      @AuthenticationPrincipal User user) {
-        logger.info("Getting PV with id: {} for user: {}", id, user.getEmail());
-        return ResponseEntity.ok(pvService.getPVById(id, user));
-    }
+        // Télécharger le fichier Word
+        @GetMapping("/word/{id}")
+        public ResponseEntity<byte[]> downloadWord (@PathVariable Long id) throws IOException {
+            Optional<PV> pv = pvService.getPVById(id);
+            if (pv.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
 
-    @PutMapping("/{id}")
-    @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<PV> updatePV(@PathVariable Long id,
-                                     @RequestBody PV pvDetails,
-                                     @AuthenticationPrincipal User user) {
-        logger.info("Updating PV with id: {} for user: {}", id, user.getEmail());
-        return ResponseEntity.ok(pvService.updatePV(id, pvDetails, user));
-    }
+            // Appeler la méthode du service pour générer le Word
+            try {
+                byte[] wordBytes = pvService.generateWord(pv.get());
 
-    @DeleteMapping("/{id}")
-    @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<Void> deletePV(@PathVariable Long id,
-                                       @AuthenticationPrincipal User user) {
-        logger.info("Deleting PV with id: {} for user: {}", id, user.getEmail());
-        pvService.deletePV(id, user);
-        return ResponseEntity.ok().build();
-    }
-
-    @GetMapping("/{id}/word")
-    @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<byte[]> generateWordDocument(@PathVariable Long id,
-                                                     @AuthenticationPrincipal User user) throws IOException {
-        logger.info("Generating Word document for PV with id: {} for user: {}", id, user.getEmail());
-        PV pv = pvService.getPVById(id, user);
-        byte[] document = pvService.generateWord(pv);
-        
+                // Retourner le fichier Word avec les bons headers pour le téléchargement
                 HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
-        headers.setContentDispositionFormData("attachment", "pv_" + id + ".docx");
-        
+                headers.add("Content-Disposition", "attachment; filename=proces_verbal.docx");
                 return ResponseEntity.ok()
                         .headers(headers)
-                .body(document);
-    }
+                        .body(wordBytes);
+            } catch (Exception e) {
+                e.printStackTrace(); // 👈 Ajoute ça si ce n’est pas déjà fait
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Erreur lors de la génération du fichier PDF.".getBytes());
+            }
+
+        }
+
 }
