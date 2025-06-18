@@ -27,7 +27,7 @@ import org.slf4j.LoggerFactory;
 @Service
 public class ReunionService {
     private static final Logger logger = LoggerFactory.getLogger(ReunionService.class);
-    
+
     private final ReunionRepository reunionRepository;
     private final EnseignantRepository enseignentRepository;
     private final EmailService emailService;
