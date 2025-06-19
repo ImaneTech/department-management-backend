@@ -71,6 +71,27 @@ public class ReunionService {
         return reunionRepository.findAll();
     }
 
+    public List<ReunionResponseDto> getAllReunionsDto() {
+        return reunionRepository.findAll()
+                .stream()
+                .map(reunion -> {
+                    ReunionResponseDto dto = new ReunionResponseDto();
+                    dto.setId(reunion.getIdReunion());
+                    dto.setSujet(reunion.getSujet());
+                    dto.setDate(reunion.getDate().toString());
+                    dto.setHeure(reunion.getHeure().toString());
+                    dto.setLieu(reunion.getLieu());
+                    dto.setDescription(reunion.getDescription());
+                    dto.setEnvoyerEmail(reunion.isEnvoyerEmail());
+                    dto.setCategorie(reunion.getCategorie().name());
+                    dto.setEtat(reunion.getEtat().name());
+                    return dto;
+                })
+                .collect(Collectors.toList());
+    }
+
+
+
     public ReunionEntity getReunionById(Long id) {
         return reunionRepository.findById(id).orElse(null);
     }

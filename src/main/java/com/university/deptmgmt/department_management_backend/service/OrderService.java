@@ -175,126 +175,172 @@ public class OrderService {
         try (Workbook workbook = new XSSFWorkbook()) {
             Sheet sheet = workbook.createSheet("Commandes");
 
-            // Marges physiques du document
-            sheet.setMargin(Sheet.LeftMargin, 72.0);
-            sheet.setMargin(Sheet.RightMargin, 36.0);
-            sheet.setMargin(Sheet.TopMargin, 72.0);
-            sheet.setMargin(Sheet.BottomMargin, 36.0);
+            // Définir les marges (en pouces) - très grandes marges en haut et à gauche
+            sheet.setMargin(Sheet.TopMargin, 1.5);      // Marge en haut (1.5 pouces)
+            sheet.setMargin(Sheet.LeftMargin, 3.0);     // Très grande marge à gauche (3.0 pouces)
+            sheet.setMargin(Sheet.RightMargin, 0.5);    // Marge droite normale
+            sheet.setMargin(Sheet.BottomMargin, 0.5);   // Marge bas normale
 
-            // Style du titre
-            CellStyle titleStyle = workbook.createCellStyle();
+            // Fonts
+            Font boldFont = workbook.createFont();
+            boldFont.setBold(true);
+
             Font titleFont = workbook.createFont();
+            titleFont.setFontHeightInPoints((short) 16);
             titleFont.setBold(true);
-            titleFont.setFontHeightInPoints((short) 14);
+
+            // Style pour le titre (sans fond bleu)
+            CellStyle titleStyle = workbook.createCellStyle();
             titleStyle.setFont(titleFont);
             titleStyle.setAlignment(HorizontalAlignment.CENTER);
             titleStyle.setVerticalAlignment(VerticalAlignment.CENTER);
 
-            // Style d’en-tête
-            CellStyle headerStyle = workbook.createCellStyle();
-            headerStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
-            headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-            Font headerFont = workbook.createFont();
-            headerFont.setBold(true);
-            headerStyle.setFont(headerFont);
-            headerStyle.setBorderBottom(BorderStyle.THIN);
-            headerStyle.setBorderTop(BorderStyle.THIN);
-            headerStyle.setBorderLeft(BorderStyle.THIN);
-            headerStyle.setBorderRight(BorderStyle.THIN);
-            headerStyle.setAlignment(HorizontalAlignment.CENTER);
-            headerStyle.setVerticalAlignment(VerticalAlignment.CENTER);
-
-            // Style des cellules de données
-            CellStyle dataStyle = workbook.createCellStyle();
-            dataStyle.setBorderBottom(BorderStyle.THIN);
-            dataStyle.setBorderTop(BorderStyle.THIN);
-            dataStyle.setBorderLeft(BorderStyle.THIN);
-            dataStyle.setBorderRight(BorderStyle.THIN);
-            dataStyle.setWrapText(true);
-            dataStyle.setAlignment(HorizontalAlignment.CENTER);
-            dataStyle.setVerticalAlignment(VerticalAlignment.CENTER);
-
-            // Lignes vides au début
-            sheet.createRow(0);
-            sheet.createRow(1);
-
-            // Titre fusionné
-            Row titleRow = sheet.createRow(2);
-            Cell titleCell = titleRow.createCell(1); // Décalé à droite
+            // Titre
+            Row titleRow = sheet.createRow(0);
+            titleRow.setHeightInPoints(30);
+            Cell titleCell = titleRow.createCell(0);
             titleCell.setCellValue("Liste des Commandes - " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
             titleCell.setCellStyle(titleStyle);
-            sheet.addMergedRegion(new CellRangeAddress(2, 2, 1, 6)); // fusionné de B3 à G3
+            sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, 5));
 
-            sheet.createRow(3); // espace
+            // En-têtes
+            Row headerRow = sheet.createRow(2); // Ligne 2 pour laisser un espace après le titre
+            String[] headers = {"Date", "Statut", "Articles", "Quantités", "Descriptions", "Commentaires"};
 
-            // En-tête
-            Row headerRow = sheet.createRow(4);
-            String[] columns = {"Date", "Statut", "Articles", "Quantités", "Descriptions", "Commentaires"};
-            for (int i = 0; i < columns.length; i++) {
-                Cell cell = headerRow.createCell(i + 1); // Décalage à droite (B à G)
-                cell.setCellValue(columns[i]);
+            CellStyle headerStyle = workbook.createCellStyle();
+            headerStyle.setFont(boldFont);
+            headerStyle.setFillForegroundColor(IndexedColors.PALE_BLUE.getIndex());
+            headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+            headerStyle.setAlignment(HorizontalAlignment.CENTER);
+            headerStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+            headerStyle.setBorderBottom(BorderStyle.MEDIUM);
+            headerStyle.setBorderTop(BorderStyle.MEDIUM);
+            headerStyle.setBorderLeft(BorderStyle.MEDIUM);
+            headerStyle.setBorderRight(BorderStyle.MEDIUM);
+
+            for (int i = 0; i < headers.length; i++) {
+                Cell cell = headerRow.createCell(i);
+                cell.setCellValue(headers[i]);
                 cell.setCellStyle(headerStyle);
             }
+            headerRow.setHeightInPoints(25);
 
-            // Lignes de données
-            int rowNum = 5;
+            // Largeurs des colonnes
+            int[] widths = {4500, 4000, 10000, 4000, 12000, 10000};
+            for (int i = 0; i < widths.length; i++) {
+                sheet.setColumnWidth(i, widths[i]);
+            }
+
+            // Style de base pour toutes les cellules (sans couleur de fond) avec beaucoup plus de padding
+            CellStyle baseStyle = workbook.createCellStyle();
+            baseStyle.setWrapText(true);
+            baseStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+            baseStyle.setAlignment(HorizontalAlignment.CENTER);
+            baseStyle.setBorderBottom(BorderStyle.THIN);
+            baseStyle.setBorderTop(BorderStyle.THIN);
+            baseStyle.setBorderLeft(BorderStyle.THIN);
+            baseStyle.setBorderRight(BorderStyle.THIN);
+            // Ajouter beaucoup plus de padding interne
+            baseStyle.setIndention((short) 4);
+
+            // Styles spécifiques pour les colonnes de texte (alignement à gauche) avec beaucoup plus de padding
+            CellStyle leftAlignStyle = workbook.createCellStyle();
+            leftAlignStyle.cloneStyleFrom(baseStyle);
+            leftAlignStyle.setAlignment(HorizontalAlignment.LEFT);
+            leftAlignStyle.setIndention((short) 4);
+
+            // Styles UNIQUEMENT pour les cellules de statut
+            CellStyle statusEnCours = workbook.createCellStyle();
+            statusEnCours.cloneStyleFrom(baseStyle);
+            statusEnCours.setFillForegroundColor(IndexedColors.LIGHT_YELLOW.getIndex());
+            statusEnCours.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+            CellStyle statusLivree = workbook.createCellStyle();
+            statusLivree.cloneStyleFrom(baseStyle);
+            statusLivree.setFillForegroundColor(IndexedColors.LIGHT_GREEN.getIndex());
+            statusLivree.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+            CellStyle statusAnnulee = workbook.createCellStyle();
+            statusAnnulee.cloneStyleFrom(baseStyle);
+            statusAnnulee.setFillForegroundColor(IndexedColors.ROSE.getIndex());
+            statusAnnulee.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+            // Remplissage des données
+            int rowIndex = 3; // Commencer à la ligne 3
             for (OrderDTO order : orders) {
-                Row row = sheet.createRow(rowNum++);
-                row.setHeightInPoints(80); // hauteur suffisante pour wrapText
-
-                Cell dateCell = row.createCell(1);
-                dateCell.setCellValue(order.getDate().toString());
-                dateCell.setCellStyle(dataStyle);
-
-                Cell statusCell = row.createCell(2);
-                statusCell.setCellValue(order.getStatus());
-                statusCell.setCellStyle(dataStyle);
+                Row row = sheet.createRow(rowIndex++);
+                row.setHeightInPoints(80); // Hauteur de ligne plus grande pour plus de padding
 
                 StringBuilder articles = new StringBuilder();
                 StringBuilder quantities = new StringBuilder();
                 StringBuilder descriptions = new StringBuilder();
 
-                if (order.getItems() != null) {
-                    for (OrderItemDTO item : order.getItems()) {
-                        if (articles.length() > 0) articles.append("\n");
+                if (order.getItems() != null && !order.getItems().isEmpty()) {
+                    for (int i = 0; i < order.getItems().size(); i++) {
+                        OrderItemDTO item = order.getItems().get(i);
+
+                        // Utiliser des tirets pour séparer les éléments
+                        if (i > 0) {
+                            articles.append("\n- ");
+                            quantities.append("\n");
+                            descriptions.append("\n- ");
+                        } else {
+                            articles.append("- ");
+                            descriptions.append("- ");
+                        }
+
                         articles.append(item.getName());
-
-                        if (quantities.length() > 0) quantities.append("\n");
-                        quantities.append(item.getQuantity());
-
-                        if (descriptions.length() > 0) descriptions.append("\n");
+                        quantities.append(item.getQuantity()); // Pas de tiret pour les quantités
                         descriptions.append(item.getDescription() != null ? item.getDescription() : "");
                     }
                 }
 
-                Cell articlesCell = row.createCell(3);
-                articlesCell.setCellValue(articles.toString());
-                articlesCell.setCellStyle(dataStyle);
+                // Déterminer le style pour la colonne statut uniquement
+                String status = order.getStatus().toLowerCase();
+                CellStyle statusStyle = switch (status) {
+                    case "livrée", "livree" -> statusLivree;
+                    case "annulée", "annulee" -> statusAnnulee;
+                    default -> statusEnCours;
+                };
 
-                Cell quantitiesCell = row.createCell(4);
-                quantitiesCell.setCellValue(quantities.toString());
-                quantitiesCell.setCellStyle(dataStyle);
+                String[] values = {
+                        order.getDate() != null ? order.getDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) : "",
+                        order.getStatus(),
+                        articles.toString(),
+                        quantities.toString(),
+                        descriptions.toString(),
+                        order.getComment() != null ? order.getComment() : ""
+                };
 
-                Cell descriptionsCell = row.createCell(5);
-                descriptionsCell.setCellValue(descriptions.toString());
-                descriptionsCell.setCellStyle(dataStyle);
+                for (int col = 0; col < values.length; col++) {
+                    Cell cell = row.createCell(col);
+                    cell.setCellValue(values[col]);
 
-                Cell commentsCell = row.createCell(6);
-                commentsCell.setCellValue(order.getComment() != null ? order.getComment() : "");
-                commentsCell.setCellStyle(dataStyle);
+                    // Appliquer le style coloré UNIQUEMENT à la colonne Statut (col == 1)
+                    if (col == 1) {
+                        cell.setCellStyle(statusStyle);
+                    } else if (col == 2 || col == 4 || col == 5) {
+                        // Articles, Descriptions, Commentaires - alignés à gauche
+                        cell.setCellStyle(leftAlignStyle);
+                    } else {
+                        // Date et Quantités - centrés
+                        cell.setCellStyle(baseStyle);
+                    }
+                }
             }
 
-            // Largeur des colonnes (espacement et lisibilité)
-            sheet.setColumnWidth(0, 256 * 2); // marge gauche (A)
-            for (int i = 1; i <= 6; i++) {
-                sheet.setColumnWidth(i, 256 * 30); // colonnes B à G
+            // Ajuster automatiquement la hauteur des lignes pour le contenu
+            for (int i = 3; i <= rowIndex; i++) {
+                Row row = sheet.getRow(i);
+                if (row != null) {
+                    row.setHeightInPoints(-1); // Auto-ajustement de la hauteur
+                }
             }
-            sheet.setColumnWidth(7, 256 * 2); // marge droite (H)
 
+            // Créer le fichier en sortie
             ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
             workbook.write(outputStream);
             return outputStream.toByteArray();
         }
     }
-
 }

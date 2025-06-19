@@ -69,6 +69,7 @@ public class ModuleService {
     @Autowired
     private final ModuleRepository moduleRepository;
 
+
     public ModuleService(ModuleRepository moduleRepository) {
         this.moduleRepository = moduleRepository;
     }
@@ -158,39 +159,48 @@ public class ModuleService {
         moduleRepository.saveAll(modules);
     }
 
-    // import
+
+
     public List<ModuleEntity> importModules(List<ModuleEntity> modules) {
         List<ModuleEntity> savedModules = new ArrayList<>();
 
         for (ModuleEntity module : modules) {
-            // Validation
+            // Validation de base
             if (module.getIntitule() == null || module.getIntitule().trim().isEmpty()) {
                 throw new IllegalArgumentException("L'intitulé du module est obligatoire");
             }
 
-            // Check if module already exists
-            Optional<ModuleEntity> existingModule = moduleRepository
-                    .findByIntitule(module.getIntitule());
+            // Résoudre la filière à partir du nom
+            if (module.getFiliere() != null && module.getFiliere().getNom() != null) {
+                FiliereEntity filiere = filiereRepository.findByNom(module.getFiliere().getNom())
+                        .orElseThrow(() -> new IllegalArgumentException("Filière non trouvée : " + module.getFiliere().getNom()));
+                module.setFiliere(filiere);
+            } else {
+                throw new IllegalArgumentException("Filière invalide pour le module " + module.getIntitule());
+            }
+
+            Optional<ModuleEntity> existingModule = moduleRepository.findByIntitule(module.getIntitule());
 
             if (existingModule.isPresent()) {
-                // Update existing module
                 ModuleEntity existing = existingModule.get();
+                // Met à jour les champs
                 existing.setSemestre(module.getSemestre());
                 existing.setHeuresCours(module.getHeuresCours());
                 existing.setHeuresTD(module.getHeuresTD());
                 existing.setHeuresTP(module.getHeuresTP());
                 existing.setAvecSortie(module.isAvecSortie());
-                existing. setNbrHeurSortie(module.getNbrHeurSortie());
+                existing.setNbrHeurSortie(module.getNbrHeurSortie());
                 existing.setHeuresTotales(module.getHeuresTotales());
+                existing.setFiliere(module.getFiliere());
                 savedModules.add(moduleRepository.save(existing));
             } else {
-                // Create new module
                 savedModules.add(moduleRepository.save(module));
             }
         }
 
         return savedModules;
     }
+
 
 }
 

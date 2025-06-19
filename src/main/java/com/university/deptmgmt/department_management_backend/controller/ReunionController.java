@@ -68,8 +68,8 @@ public class ReunionController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ReunionResponseDto>> getAllUpcomingReunions() {
-        return ResponseEntity.ok(reunionService.getAllUpcomingReunions());
+    public ResponseEntity<List<ReunionResponseDto>> getAllReunions() {
+        return ResponseEntity.ok(reunionService.getAllReunionsDto());
     }
 
     @PutMapping("/{id}")
