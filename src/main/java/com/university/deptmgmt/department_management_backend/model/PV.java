@@ -26,10 +26,17 @@ public class PV {
     private LocalDate date;
     private LocalTime heure;
     private String lieu;
+    @Lob
+    @Column(columnDefinition = "TEXT")
     private String ordreDuJour;
-    private String decisions;
-    private String remarques;
 
+    @Lob
+    @Column(columnDefinition = "TEXT")
+    private String decisions;
+
+    @Lob
+    @Column(columnDefinition = "TEXT")
+    private String remarques;
     private LocalDate dateProchaine;
 
     // Relations avec les enseignants
